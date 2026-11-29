@@ -46,7 +46,9 @@ kaysarsoft 是一个现代化的综合性软件资源下载平台，提供各类
 │   └── aitaobao/             # 爱淘宝入口
 ├── youjia/                   # 油价查询页面（实时油价与调价倒计时）
 └── zhzxx/                    # 智慧中小学教材下载书签工具
-    ├── 智慧中小学资料下载.html
+    ├── index.html            # 工具说明页
+    ├── index.inline-1.css    # 页面样式
+    ├── index.inline-1.js     # 页面交互
     └── smartedu-remote.js    # 远程书签脚本
 ```
 
