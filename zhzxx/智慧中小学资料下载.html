@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧中小学教材下载 · 书签工具</title>
+<meta name="description" content="智慧中小学教材下载书签工具：拖拽书签即可自动读取 Token 与 contentId，一键下载教材 PDF，无需安装插件。">
+<link rel="canonical" href="https://kaysarsoft.com/zhzxx/%E6%99%BA%E6%85%A7%E4%B8%AD%E5%B0%8F%E5%AD%A6%E8%B5%84%E6%96%99%E4%B8%8B%E8%BD%BD.html">
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --text-sub: #6b7280;
+    --line: #e5e7eb;
+    --ok: #059669;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #eef2ff 0%, #f4f7fb 45%, #ecfdf5 100%);
+    color: var(--text); line-height: 1.65;
+    display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+  }
+  .wrap { width: 100%; max-width: 620px; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--text-sub); font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 28px; box-shadow: 0 8px 30px rgba(15,23,42,.07);
+  }
+  .card h2 { font-size: 18px; margin: 0 0 14px; }
+  .lead { font-size: 13.5px; color: var(--text-sub); margin: 0 0 20px; }
+  .lead b { color: var(--text); }
+  .bm-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--primary); color: #fff; padding: 13px 24px;
+    border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 700;
+    cursor: grab; user-select: none; box-shadow: 0 4px 14px rgba(37,99,235,.28);
+    transition: transform .15s, background .15s;
+  }
+  .bm-link:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .bm-link:active { cursor: grabbing; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button {
+    border: none; border-radius: 8px; padding: 7px 13px; font-size: 12.5px;
+    font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s;
+  }
+  .btn-ghost { background: #f3f4f6; color: var(--text); }
+  .btn-ghost:hover { background: #e5e7eb; }
+  .tip { font-size: 12px; color: #92400e; }
+  .steps {
+    margin-top: 18px; padding: 14px 18px; border-radius: 12px;
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 13px;
+  }
+  .steps ol { margin: 8px 0 0; padding-left: 20px; }
+  .steps li { margin-bottom: 5px; }
+  code { background: #dbeafe; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
+  .a-link { color: var(--primary); text-decoration: none; }
+  .a-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 智慧中小学教材下载</h1>
+    <p>一个书签搞定，无需安装任何插件</p>
+  </header>
+
+  <div class="card">
+    <h2>🚀 下载书签</h2>
+    <p class="lead">
+      把下面的按钮<b>拖到浏览器书签栏</b>，然后打开智慧中小学的<b>教材详情页</b>并点击该书签——浮层会
+      <b style="color:var(--ok)">自动读取 Token 和本页 contentId</b>，点一下「开始下载」即可，全程无需手动复制。
+    </p>
+    <a id="bmLink" class="bm-link" href="#" draggable="true" onclick="return false;">📚 下载教材 · 拖到书签栏</a>
+    <div class="row">
+      <button class="btn-ghost" id="copyBm" type="button">复制书签代码</button>
+      <span class="tip">拖放失败时，可新建书签并把代码粘贴到网址栏</span>
+    </div>
+    <div class="steps">
+      <b>使用方法</b>
+      <ol>
+        <li>先在 <a class="a-link" href="https://basic.smartedu.cn" target="_blank" rel="noopener">basic.smartedu.cn</a> 登录账号</li>
+        <li>把上方按钮拖到书签栏</li>
+        <li>打开任意教材详情页（地址栏含 <code>contentId</code>），点一下书签</li>
+        <li>浮层自动识别后点「开始下载」；若提示 Token 过期，重新登录刷新页面再点书签</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>by 夜狼 · <a class="a-link" href="https://kaysar.top" target="_blank" rel="noopener">kaysar.top</a></footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============ 书签小工具：注入到 smartedu 页面后自动读取 token 并下载 ============
+  function bookmarkletMain() {
+    var old = document.getElementById('__smartedu_panel');
+    if (old) { old.remove(); return; }
+
+    var HOSTS = ['s-file-2', 's-file-1', 's-file-3', 's-file'];
+    var RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    async function fetchMetaBm(id) {
+      var lastErr = null;
+      for (var h = 0; h < HOSTS.length; h++) {
+        try {
+          var r = await fetch('https://' + HOSTS[h] + '.ykt.cbern.com.cn/zxx/ndrv2/resources/tch_material/details/' + id + '.json', { cache: 'no-store' });
+          if (!r.ok) { lastErr = new Error('HTTP ' + r.status); continue; }
+          return await r.json();
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('接口连接失败');
+    }
+
+    function tokenList() {
+      var out = [];
+      var keys = Object.keys(localStorage).filter(function (k) { return /ND_UC_AUTH|nd_uc_auth/i.test(k); });
+      keys.forEach(function (k) {
+        try {
+          var o = JSON.parse(localStorage.getItem(k));
+          var v = o && o.value ? o.value : o;
+          var p = v;
+          if (typeof v === 'string') { try { p = JSON.parse(v); } catch (e) {} }
+          if (p && typeof p === 'object') {
+            ['access_token', 'accessToken', 'mac_id', 'macId', 'MAC_id'].forEach(function (f) {
+              if (typeof p[f] === 'string' && p[f]) {
+                out.push({ key: k, field: f, value: p[f], exp: p.expires_at || p.expiresAt || p.expiry || p.exp || 0 });
+              }
+            });
+          }
+        } catch (e) {}
+      });
+      var seen = {}, uniq = [];
+      out.forEach(function (x) { if (!seen[x.value]) { seen[x.value] = 1; uniq.push(x); } });
+      return uniq;
+    }
+    function getToken() {
+      var list = tokenList();
+      var best = null;
+      list.forEach(function (x) { if (!best || x.exp > best.exp) best = x; });
+      return best ? best.value : '';
+    }
+    function currentId() {
+      try {
+        var id = new URLSearchParams(location.search).get('contentId');
+        return id && RE.test(id) ? id : '';
+      } catch (e) { return ''; }
+    }
+    function buildPdfInfo(data) {
+      var items = data && data.ti_items;
+      var s = Array.isArray(items) && items.find(function (i) { return i.ti_file_flag === 'source'; });
+      if (!s || !Array.isArray(s.ti_storages)) throw new Error('未找到有效的教材存储信息');
+      var parts = [];
+      s.ti_storages.forEach(function (st) {
+        String(st).split('`').forEach(function (p) {
+          var t = p.replace(/\s+/g, ' ').trim();
+          if (t) parts.push(t);
+        });
+      });
+      var cur = '', cands = [];
+      parts.forEach(function (p) {
+        if (/^https?:\/\//i.test(p)) { if (cur) cands.push(cur); cur = p; }
+        else { cur += p; }
+      });
+      if (cur) cands.push(cur);
+      var pdf = cands.find(function (u) { return u.toLowerCase().endsWith('.pdf'); });
+      if (!pdf) throw new Error('未找到 PDF 下载链接');
+      return { name: s.ti_file_name || '教材.pdf', url: pdf };
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    var token = getToken();
+    var cid = currentId();
+    var box = document.createElement('div');
+    box.id = '__smartedu_panel';
+    box.style.cssText = 'position:fixed;top:20px;right:20px;width:340px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border:1px solid rgba(226,232,240,.9);border-radius:16px;box-shadow:0 14px 44px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.06);z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#1f2937;font-size:13px;line-height:1.55;overflow:hidden;';
+    box.innerHTML =
+      '<div id="__sp_head" style="padding:12px 16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-weight:700;cursor:move;display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px;">' +
+        '<span>📚 教材下载助手</span><span id="__sp_close" style="cursor:pointer;font-size:20px;line-height:1;opacity:.85;">×</span>' +
+      '</div>' +
+      '<div style="padding:16px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;background:#f8fafc;border-radius:9px;margin-bottom:10px;">' +
+          '<span style="font-size:12px;color:#64748b;flex-shrink:0;">Token</span>' + (token ? '<span style="color:#059669;font-weight:700;font-size:12px;">✓ 已自动获取</span><button id="__sp_copytoken" style="margin-left:auto;background:#fff;border:1px solid #dbe3ef;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;color:#475569;">复制</button>' : '<span style="color:#dc2626;font-weight:700;font-size:12px;">未获取到，请登录并刷新</span>') + '</div>' +
+        '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;word-break:break-all;">contentId：' + (cid ? '<span style="color:#475569;font-family:Consolas,monospace;">' + esc(cid) + '</span>' : '<span style="color:#d97706;">未识别到</span>') + '</div>' +
+        '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#334155;">contentId（可修改）</label>' +
+        '<input id="__sp_id" value="' + esc(cid) + '" placeholder="粘贴 contentId" style="width:100%;box-sizing:border-box;border:1px solid #dbe3ef;border-radius:8px;padding:9px 11px;font-size:12px;font-family:Consolas,monospace;outline:none;background:#fff;">' +
+        '<button id="__sp_dl" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.25);">开始下载</button>' +
+        '<button id="__sp_verify" style="width:100%;margin-top:8px;background:#f1f5f9;color:#1e40af;border:1px solid #dbe3ef;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;font-weight:600;">验证 Token 是否有效</button>' +
+        '<div id="__sp_msg" style="margin-top:11px;font-size:12px;color:#64748b;word-break:break-all;"></div>' +
+        '<div style="margin-top:11px;padding-top:9px;border-top:1px solid #eef2f7;text-align:center;font-size:11px;color:#94a3b8;">by 夜狼 · <a href="https://kaysar.top" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;">kaysar.top</a></div>' +
+      '</div>';
+    document.body.appendChild(box);
+
+    document.getElementById('__sp_close').onclick = function () { box.remove(); };
+    if (token) {
+      document.getElementById('__sp_copytoken').onclick = function () {
+        var btn = this;
+        var ok = function () { btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = '复制'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(token).then(ok, function () { prompt('请手动复制 Token：', token); });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = token; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove(); ok();
+        }
+      };
+    }
+    document.getElementById('__sp_verify').onclick = async function () {
+      var btn = this, msg = document.getElementById('__sp_msg');
+      var id = document.getElementById('__sp_id').value.trim();
+      if (!RE.test(id)) { msg.innerHTML = '<span style="color:#dc2626;">contentId 无效</span>'; return; }
+      if (!token) { msg.innerHTML = '<span style="color:#dc2626;">未获取到 Token，请先登录智慧中小学并刷新页面</span>'; return; }
+      btn.disabled = true; btn.textContent = '验证中…';
+      msg.textContent = '正在验证 Token…';
+      try {
+        var data = await fetchMetaBm(id);
+        var info = buildPdfInfo(data);
+        var url = info.url + (info.url.indexOf('?') >= 0 ? '&' : '?') + 'accessToken=' + encodeURIComponent(token);
+        var r2 = await fetch(url, { headers: { Range: 'bytes=0-0' } });
+        if (r2.status === 200 || r2.status === 206) {
+          msg.innerHTML = '<span style="color:#059669;font-weight:700;">✓ Token 有效（HTTP ' + r2.status + '），可以下载</span>';
+          if (r2.body && r2.body.cancel) r2.body.cancel();
+        } else if (r2.status === 401 || r2.status === 403) {
+          msg.innerHTML = '<span style="color:#dc2626;font-weight:700;">✗ Token 无效或已过期（HTTP ' + r2.status + '）。请重新登录智慧中小学、刷新页面后再点书签</span>';
+        } else {
+          msg.innerHTML = '<span style="color:#d97706;">收到 HTTP ' + r2.status + '，状态异常</span>';
+        }
+      } catch (e) {
+        msg.innerHTML = '<span style="color:#dc2626;">验证失败：' + esc(e.message) + '</span>';
+      }
+      btn.disabled = false; btn.textContent = '验证 Token 是否有效';
+    };
+
+    document.getElementById('__sp_dl').onclick = async function () {
+      var btn = this, msg = document.getElementById('__sp_msg');
+      var id = document.getElementById('__sp_id').value.trim();
+      if (!RE.test(id)) { msg.innerHTML = '<span style="color:#dc2626;">contentId 无效</span>'; return; }
+      if (!token) { msg.innerHTML = '<span style="color:#dc2626;">未获取到 Token，请先登录智慧中小学并刷新页面</span>'; return; }
+      btn.disabled = true; btn.textContent = '处理中...';
+      msg.textContent = '正在获取教材信息...';
+      try {
+        var data;
+        try { data = await fetchMetaBm(id); }
+        catch (e) { throw new Error('网络或跨域失败，请确认是在智慧中小学页面上点击的书签：' + e.message); }
+        var info = buildPdfInfo(data);
+        var url = info.url + (info.url.indexOf('?') >= 0 ? '&' : '?') + 'accessToken=' + encodeURIComponent(token);
+        var a = document.createElement('a');
+        a.href = url; a.download = info.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        msg.innerHTML = '<span style="color:#059669;">✓ 已触发下载：' + esc(info.name) + '</span>';
+        btn.textContent = '再次下载';
+      } catch (e) {
+        msg.innerHTML = '<span style="color:#dc2626;">失败：' + esc(e.message) + '</span>';
+        btn.textContent = '重试';
+      }
+      btn.disabled = false;
+    };
+
+    var head = document.getElementById('__sp_head');
+    var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    head.addEventListener('mousedown', function (e) {
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      ox = box.offsetLeft; oy = box.offsetTop;
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!dragging) return;
+      box.style.left = Math.max(0, Math.min(ox + e.clientX - sx, innerWidth - box.offsetWidth)) + 'px';
+      box.style.top = Math.max(0, Math.min(oy + e.clientY - sy, innerHeight - 50)) + 'px';
+      box.style.right = 'auto';
+    });
+    document.addEventListener('mouseup', function () { dragging = false; });
+  }
+
+  // 由函数源码动态生成书签 URL
+  var bmSrc = bookmarkletMain.toString().replace(/\s+/g, ' ');
+  var bmHref = 'javascript:(' + bmSrc + ')()';
+  document.getElementById('bmLink').href = bmHref;
+
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;top:20px;right:20px;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;z-index:9999;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1800);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return Promise.resolve();
+  }
+  document.getElementById('copyBm').addEventListener('click', function () {
+    copyText(bmHref).then(function () { toast('书签代码已复制'); });
+  });
+})();
+</script>
+</body>
+</html>
