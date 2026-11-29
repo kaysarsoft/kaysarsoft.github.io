@@ -14,6 +14,8 @@ kaysarsoft 是一个现代化的综合性软件资源下载平台，提供各类
 - 📱 **常用软件** - 精选优质软件工具下载
 - 🎨 **现代化UI** - 响应式设计，支持多设备访问
 - ⚡ **性能优化** - 快速加载，流畅交互体验
+- 🛒 **小商城** - 自助下单与发卡平台入口
+- ⛽ **油价查询** - 实时油价、调价倒计时与历史趋势
 
 ## 目录结构
 
@@ -21,87 +23,27 @@ kaysarsoft 是一个现代化的综合性软件资源下载平台，提供各类
 ├── 404.html                  # 404错误页面
 ├── LICENSE                   # 许可证文件
 ├── README.md                 # 项目说明文档
-├── index.html                # 网站首页
+├── index.html                # 网站首页（团队入口导航）
 ├── package.json              # 项目配置
+├── package-lock.json         # 依赖锁定文件
 ├── robots.txt                # 爬虫协议配置
 ├── sitemap.xml               # 网站地图
-├── about/                    # 关于我们页面
-│   ├── .keep
-│   ├── css/                  # 关于页面样式
-│   ├── img/                  # 关于页面图片
-│   └── index.html            # 关于页面入口
+├── about/                    # 关于作者页面
 ├── css/                      # 公共样式表
 │   ├── style.css
-│   └── style_new.css
-├── gkzsdcxk/                 # 高考志愿查询系统
-│   ├── index.html
-│   ├── kp_query.html
-│   ├── sql-wasm.js
-│   ├── sql-wasm.wasm
-│   ├── style.css
-│   └── zt_knowledge_stats.db
-├── pay/                      # 支付相关页面
-│   ├── index.html
-│   └── public/               # 支付页面公共资源
-│       ├── css/common.css
-│       └── js/
-│           ├── config.js
-│           ├── jquery.js
-│           └── public.js
-├── pc/                       # 电脑系统下载页面
-│   ├── .keep
-│   ├── DEVELOPMENT.md        # 开发文档
-│   ├── idm激活.cmd           # IDM激活工具
-│   ├── index.html
-│   ├── screenshot.exe
-│   ├── style.css
-│   ├── style_combined.css
-│   ├── style_new.css
-│   └── style_optimized.css
-├── teacher/                  # 教师相关页面
-│   ├── index.html
-│   └── style.css
+│   └── style_new.css         # 首页样式
+├── gkzsdcxk/                 # 高考物理知识点查询（sql-wasm + SQLite）
+├── pay/                      # 支付/赞赏页面及公共资源
+├── pc/                       # 电脑系统下载页面（含激活与截图工具）
+├── shop/                     # 夜狼小商城系统
 ├── vip/                      # VIP服务页面
-│   ├── .keep
-│   ├── aitaobao/             # 爱淘宝相关
-│   ├── music/                # 音乐服务
-│   │   └── index.html
+│   ├── music/                # 音乐解析工具
 │   ├── v/                    # V系列内容
-│   │   ├── 1.html
-│   │   ├── css/
-│   │   │   ├── bootstrap.min.css
-│   │   │   ├── stylee.css
-│   │   │   └── style.css
-│   │   ├── images/
-│   │   │   └── bj.png
-│   │   └── index.html
 │   └── wenkufuzhi/           # 文档复制工具
-│       ├── css/
-│       │   ├── fontawesome-all.css
-│       │   └── style.css
-│       ├── fuzhi.user.js
-│       ├── index.html
-│       └── js/
-│           └── canva_moving_effect.js
 ├── wk/                       # 文档工具页面
-│   ├── .keep
-│   ├── 1/                    # 工具子目录
-│   │   ├── .keep
-│   │   ├── css.css
-│   │   └── index.html
-│   ├── css/
-│   │   ├── hase.css
-│   │   └── main.css
-│   ├── images/
-│   │   ├── 1.png
-│   │   ├── 2.gif
-│   │   └── cur117.cur
-│   └── index.html
-└── youhui/                   # 优惠活动页面
-    ├── .keep
-    ├── aitaobao/
-    │   └── index.html
-    └── index.html
+├── youhui/                   # 优惠活动页面
+│   └── aitaobao/             # 爱淘宝入口
+└── youjia/                   # 油价查询页面（实时油价与调价倒计时）
 ```
 
 ## 功能模块
@@ -134,11 +76,14 @@ kaysarsoft 是一个现代化的综合性软件资源下载平台，提供各类
 ### 7. 优惠活动 (`youhui/`)
 展示最新优惠和促销信息，包括淘宝优惠活动。
 
-### 8. 高考志愿查询 (`gkzsdcxk/`)
-提供高考志愿填报相关信息查询功能，支持知识图谱展示。
+### 8. 高考物理知识点查询 (`gkzsdcxk/`)
+提供高考物理知识点查询功能，基于 sql-wasm 与本地 SQLite 数据库。
 
-### 9. 教师相关 (`teacher/`)
-提供教师相关信息和资源。
+### 9. 小商城 (`shop/`)
+夜狼小商城系统，自助下单与发卡平台入口。
+
+### 10. 油价查询 (`youjia/`)
+实时油价、下一次调价倒计时、历史调价记录与趋势图。
 
 ## 使用说明
 
@@ -213,6 +158,11 @@ npx http-server -p 8080
 5. 定期检查并修复浏览器兼容性问题
 
 ## 更新日志
+
+- **v2.1.0** (2026-11) - 站点优化
+  - 修复首页失效外链，补齐 canonical、Open Graph 等 SEO 元信息
+  - 更新站点地图与爬虫规则，纳入商城、油价查询等实际页面
+  - 改善语义化结构、键盘可访问性与图片懒加载
 
 - **v2.0.0** (2024-当前版本) - 重大更新
   - 引入新的设计系统

@@ -1,5 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /.git/
+Disallow: /.qoder/
+Disallow: /.trae/
+Disallow: /.screenshots/
+Disallow: /package-lock.json
 
-# 允许所有搜索引擎爬虫访问所有页面
+# 允许所有搜索引擎爬虫访问其余页面
 Sitemap: https://kaysarsoft.com/sitemap.xml
