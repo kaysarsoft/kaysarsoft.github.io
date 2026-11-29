@@ -85,22 +85,64 @@ function bookmarkletMain() {
     var cid = currentId();
     var box = document.createElement('div');
     box.id = '__smartedu_panel';
-    box.style.cssText = 'position:fixed;top:20px;right:20px;width:340px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border:1px solid rgba(226,232,240,.9);border-radius:16px;box-shadow:0 14px 44px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.06);z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#1f2937;font-size:13px;line-height:1.55;overflow:hidden;';
     box.innerHTML =
-      '<div id="__sp_head" style="padding:12px 16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-weight:700;cursor:move;display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px;">' +
-        '<span>📚 教材下载助手111</span><span id="__sp_close" style="cursor:pointer;font-size:20px;line-height:1;opacity:.85;">×</span>' +
+      '<div id="__sp_head" class="__sp-head">' +
+        '<span class="__sp-title"><span class="__sp-logo">📚</span>教材下载助手</span>' +
+        '<span id="__sp_close" class="__sp-close" title="关闭">×</span>' +
       '</div>' +
-      '<div style="padding:16px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;background:#f8fafc;border-radius:9px;margin-bottom:10px;">' +
-          '<span style="font-size:12px;color:#64748b;flex-shrink:0;">Token</span>' + (token ? '<span style="color:#059669;font-weight:700;font-size:12px;">✓ 已自动获取</span><button id="__sp_copytoken" style="margin-left:auto;background:#fff;border:1px solid #dbe3ef;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;color:#475569;">复制</button>' : '<span style="color:#dc2626;font-weight:700;font-size:12px;">未获取到，请登录并刷新</span>') + '</div>' +
-        '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;word-break:break-all;">contentId：' + (cid ? '<span style="color:#475569;font-family:Consolas,monospace;">' + esc(cid) + '</span>' : '<span style="color:#d97706;">未识别到</span>') + '</div>' +
-        '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#334155;">contentId（可修改）</label>' +
-        '<input id="__sp_id" value="' + esc(cid) + '" placeholder="粘贴 contentId" style="width:100%;box-sizing:border-box;border:1px solid #dbe3ef;border-radius:8px;padding:9px 11px;font-size:12px;font-family:Consolas,monospace;outline:none;background:#fff;">' +
-        '<button id="__sp_dl" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.25);">开始下载</button>' +
-        '<button id="__sp_verify" style="width:100%;margin-top:8px;background:#f1f5f9;color:#1e40af;border:1px solid #dbe3ef;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;font-weight:600;">验证 Token 是否有效</button>' +
-        '<div id="__sp_msg" style="margin-top:11px;font-size:12px;color:#64748b;word-break:break-all;"></div>' +
-        '<div style="margin-top:11px;padding-top:9px;border-top:1px solid #eef2f7;text-align:center;font-size:11px;color:#94a3b8;">by 夜狼 · <a href="https://kaysar.top" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;">kaysar.top</a></div>' +
+      '<div class="__sp-body">' +
+        '<div class="__sp-status">' +
+          '<span class="__sp-tag">Token</span>' +
+          (token ? '<span class="__sp-state ok">✓ 已自动获取</span><button id="__sp_copytoken" class="__sp-copy" type="button">复制</button>' : '<span class="__sp-state bad">未获取到，请登录并刷新</span>') +
+        '</div>' +
+        '<div class="__sp-meta">contentId：' + (cid ? '<code>' + esc(cid) + '</code>' : '<span class="__sp-warn">未识别到</span>') + '</div>' +
+        '<label class="__sp-label" for="__sp_id">contentId（可修改）</label>' +
+        '<input id="__sp_id" class="__sp-input" value="' + esc(cid) + '" placeholder="粘贴 contentId" spellcheck="false">' +
+        '<button id="__sp_dl" class="__sp-btn __sp-primary" type="button">开始下载</button>' +
+        '<button id="__sp_verify" class="__sp-btn __sp-ghost" type="button">验证 Token 是否有效</button>' +
+        '<div id="__sp_msg" class="__sp-msg"></div>' +
+        '<div class="__sp-foot">by 夜狼 · <a href="https://kaysar.top" target="_blank" rel="noopener">kaysar.top</a></div>' +
       '</div>';
+
+    var css = [
+      '#__smartedu_panel{position:fixed;top:20px;right:20px;width:340px;max-width:calc(100vw - 32px);box-sizing:border-box;background:rgba(255,255,255,.98);backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9);border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.2),0 2px 8px rgba(15,23,42,.06);z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#1f2937;font-size:13px;line-height:1.55;overflow:hidden;animation:__spIn .28s ease both;}',
+      '@keyframes __spIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}',
+      '#__smartedu_panel *{box-sizing:border-box;}',
+      '#__smartedu_panel .__sp-head{padding:13px 16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-weight:700;cursor:move;display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px;}',
+      '#__smartedu_panel .__sp-title{display:flex;align-items:center;gap:8px;font-size:14px;}',
+      '#__smartedu_panel .__sp-logo{font-size:15px;}',
+      '#__smartedu_panel .__sp-close{cursor:pointer;font-size:22px;line-height:1;opacity:.8;transition:opacity .2s,transform .2s;}',
+      '#__smartedu_panel .__sp-close:hover{opacity:1;transform:rotate(90deg);}',
+      '#__smartedu_panel .__sp-body{padding:16px;}',
+      '#__smartedu_panel .__sp-status{display:flex;align-items:center;gap:8px;padding:9px 11px;background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;margin-bottom:10px;}',
+      '#__smartedu_panel .__sp-tag{font-size:12px;color:#64748b;flex-shrink:0;}',
+      '#__smartedu_panel .__sp-state{font-size:12px;font-weight:700;}',
+      '#__smartedu_panel .__sp-state.ok{color:#059669;}',
+      '#__smartedu_panel .__sp-state.bad{color:#dc2626;}',
+      '#__smartedu_panel .__sp-copy{margin-left:auto;background:#fff;border:1px solid #dbe3ef;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;color:#475569;transition:.2s;}',
+      '#__smartedu_panel .__sp-copy:hover{border-color:#2563eb;color:#2563eb;}',
+      '#__smartedu_panel .__sp-meta{font-size:11.5px;color:#94a3b8;margin-bottom:12px;word-break:break-all;}',
+      '#__smartedu_panel .__sp-meta code{color:#475569;font-family:Consolas,Monaco,monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px;}',
+      '#__smartedu_panel .__sp-warn{color:#d97706;}',
+      '#__smartedu_panel .__sp-label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#334155;}',
+      '#__smartedu_panel .__sp-input{width:100%;border:1px solid #dbe3ef;border-radius:9px;padding:10px 11px;font-size:12px;font-family:Consolas,Monaco,monospace;outline:none;background:#fff;color:#1f2937;transition:border-color .2s,box-shadow .2s;}',
+      '#__smartedu_panel .__sp-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);}',
+      '#__smartedu_panel .__sp-btn{width:100%;border-radius:10px;padding:11px 12px;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s;}',
+      '#__smartedu_panel .__sp-btn:hover{transform:translateY(-1px);}',
+      '#__smartedu_panel .__sp-btn:active{transform:translateY(0);}',
+      '#__smartedu_panel .__sp-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}',
+      '#__smartedu_panel .__sp-primary{margin-top:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:none;box-shadow:0 6px 16px rgba(37,99,235,.28);}',
+      '#__smartedu_panel .__sp-primary:hover{box-shadow:0 9px 22px rgba(37,99,235,.34);}',
+      '#__smartedu_panel .__sp-ghost{margin-top:8px;background:#f1f5f9;color:#1e40af;border:1px solid #e2e8f0;font-size:12px;padding:9px;}',
+      '#__smartedu_panel .__sp-ghost:hover{background:#e8eef7;border-color:#cbd5e1;}',
+      '#__smartedu_panel .__sp-msg{margin-top:12px;min-height:18px;padding:9px 11px;border-radius:9px;background:#f8fafc;font-size:12px;color:#64748b;word-break:break-all;}',
+      '#__smartedu_panel .__sp-foot{margin-top:12px;padding-top:10px;border-top:1px solid #eef2f7;text-align:center;font-size:11px;color:#94a3b8;}',
+      '#__smartedu_panel .__sp-foot a{color:#2563eb;text-decoration:none;}',
+      '@media(max-width:420px){#__smartedu_panel{top:12px;right:12px;width:calc(100vw - 24px);}}'
+    ].join('');
+    var style = document.createElement('style');
+    style.textContent = css;
+    box.insertBefore(style, box.firstChild);
     document.body.appendChild(box);
 
     document.getElementById('__sp_close').onclick = function () { box.remove(); };
