@@ -1,0 +1,1 @@
+var Coin = true;

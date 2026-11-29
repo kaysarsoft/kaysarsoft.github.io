@@ -11,64 +11,7 @@
 <meta property="og:title" content="智慧中小学教材下载 · 书签工具">
 <meta property="og:description" content="智慧中小学教材下载书签工具：拖拽书签即可自动读取 Token 与 contentId，一键下载教材 PDF，无需安装插件。">
 <meta property="og:url" content="https://kaysarsoft.com/zhzxx/%E6%99%BA%E6%85%A7%E4%B8%AD%E5%B0%8F%E5%AD%A6%E8%B5%84%E6%96%99%E4%B8%8B%E8%BD%BD.html">
-<style>
-  :root {
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --bg: #f4f7fb;
-    --card: #ffffff;
-    --text: #1f2937;
-    --text-sub: #6b7280;
-    --line: #e5e7eb;
-    --ok: #059669;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(160deg, #eef2ff 0%, #f4f7fb 45%, #ecfdf5 100%);
-    color: var(--text); line-height: 1.65;
-    display: flex; align-items: center; justify-content: center; padding: 40px 20px;
-  }
-  .wrap { width: 100%; max-width: 620px; }
-  header { text-align: center; margin-bottom: 26px; }
-  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: .5px; }
-  header p { margin: 0; color: var(--text-sub); font-size: 14px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 28px; box-shadow: 0 8px 30px rgba(15,23,42,.07);
-  }
-  .card h2 { font-size: 18px; margin: 0 0 14px; }
-  .lead { font-size: 13.5px; color: var(--text-sub); margin: 0 0 20px; }
-  .lead b { color: var(--text); }
-  .bm-link {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: var(--primary); color: #fff; padding: 13px 24px;
-    border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 700;
-    cursor: grab; user-select: none; box-shadow: 0 4px 14px rgba(37,99,235,.28);
-    transition: transform .15s, background .15s;
-  }
-  .bm-link:hover { background: var(--primary-hover); transform: translateY(-1px); }
-  .bm-link:active { cursor: grabbing; }
-  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-  button {
-    border: none; border-radius: 8px; padding: 7px 13px; font-size: 12.5px;
-    font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s;
-  }
-  .btn-ghost { background: #f3f4f6; color: var(--text); }
-  .btn-ghost:hover { background: #e5e7eb; }
-  .tip { font-size: 12px; color: #92400e; }
-  .steps {
-    margin-top: 18px; padding: 14px 18px; border-radius: 12px;
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 13px;
-  }
-  .steps ol { margin: 8px 0 0; padding-left: 20px; }
-  .steps li { margin-bottom: 5px; }
-  code { background: #dbeafe; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
-  footer { margin-top: 22px; text-align: center; color: #94a3b8; font-size: 12px; }
-  .a-link { color: var(--primary); text-decoration: none; }
-  .a-link:hover { text-decoration: underline; }
-</style>
+<link rel="stylesheet" href="智慧中小学资料下载.inline-1.css">
 </head>
 <body>
 <div class="wrap">
@@ -102,36 +45,6 @@
   <footer>by 夜狼 · <a class="a-link" href="https://kaysar.top" target="_blank" rel="noopener">kaysar.top</a></footer>
 </div>
 
-<script>
-(function () {
-  'use strict';
-
-  // 远程书签脚本：更新该文件即可让所有已拖入的书签生效
-  var REMOTE_JS = 'https://cdn.jsdmirror.com/gh/kaysarsoft/kaysarsoft.github.io@master/zhzxx/smartedu-remote.js';
-  var bmHref = 'javascript:(function(){var s=document.createElement("script");s.src="' + REMOTE_JS + '";s.onerror=function(){alert("远程脚本加载失败，请稍后重试");};document.body.appendChild(s);})()';
-  document.getElementById('bmLink').href = bmHref;
-
-  function toast(msg) {
-    var d = document.createElement('div');
-    d.textContent = msg;
-    d.style.cssText = 'position:fixed;top:20px;right:20px;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;z-index:9999;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)';
-    document.body.appendChild(d);
-    setTimeout(function () { d.remove(); }, 1800);
-  }
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
-    var ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    ta.remove();
-    return Promise.resolve();
-  }
-  document.getElementById('copyBm').addEventListener('click', function () {
-    copyText(bmHref).then(function () { toast('书签代码已复制'); });
-  });
-})();
-</script>
+<script src="智慧中小学资料下载.inline-1.js"></script>
 </body>
 </html>

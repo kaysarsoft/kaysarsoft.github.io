@@ -370,17 +370,6 @@ body {
         margin-top: 13px;
     }
 
-    .meBox:hover .meBox-title p {
-        font-size: 1.2rem;
-    }
-
-    .meBox:hover .headPhoto {
-        width: 8rem;
-        height: 8rem;
-        margin: -0.5rem 0 0 -4rem;
-        transform: rotate(360deg);
-    }
-
     .meBox:hover .meBox-text {
         font-size: 1rem;
     }

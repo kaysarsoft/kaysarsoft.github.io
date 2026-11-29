@@ -1,0 +1,8 @@
+
+            body { margin: 0; background: #fafafa; font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; }
+            .main-style * { box-sizing: border-box; }
+            .no_data { text-align: center; background: #fafafa; padding: 40px 16px; }
+            .no_dataImg { width: 240px; max-width: 100%; height: auto; padding: 100px 0 40px; }
+            .no_dataText { text-align: center; padding: 0 0 60px; color: #9aa4b2; font-size: 20px; font-weight: 700; }
+            .width100 { width: 100%; max-width: 420px; height: auto; margin-top: 20px; }
+        
