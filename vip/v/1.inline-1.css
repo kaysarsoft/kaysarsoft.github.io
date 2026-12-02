@@ -1,60 +1,56 @@
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-align: center;
+  color: #b8c0e0;
+  background: #0b061c;
+}
 
-		body {
-			margin: 0;
-			font-family:  "Ma Shan Zheng", cursive;
-			font-size: 11pt;
-			color: #c4c4c2;
-			background: url(https://cdn.jsdmirror.com/gh/kaysarsoft/img@master/%E8%83%8C%E6%99%AF.png);
-			background-repeat: /no-repeat;
-			background-size: cover;
-			background-color: #1f1f1f;
-		}
-		
-		.dazi {
-			font-size: 22px;
-			letter-spacing: 0px;
-		}
-		
-		.dianji {
-			padding-top: 10px;
-			text-align: center;
-			margin-top: 68px;
-			letter-spacing: 2px;
-		}
-		
-		.huang {
-			color: #ffba00;
-		}
-		
-		.gao {
-			padding-top: 30px;
-		}
-		
-		.anniu {
-			cursor: pointer;
-			display: inline-block;
-			width: 200px;
-			height: 35px;
-			background: #e08901;
-			border-radius: 4px;
-			color: #ffffff;
-			line-height: 35px;
-			letter-spacing: 2px;
-			text-align: center;
-			font-size: 12pt;
-			padding: 3px;
-			TEXT-DECORATION: none;
-		}
-		
-		.anniu:hover {
-			cursor: pointer;
-			background: #667b00;
-			TEXT-DECORATION: none;
-		}
-		
-		.anniu:active {
-			cursor: pointer;
-			background: #ffba00;
-			TEXT-DECORATION: none;
-		}
-	
+.dianji {
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.dianji p {
+  margin: 6px 0;
+  font-size: 0.9rem;
+}
+
+.dazi {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.huang {
+  color: #ffba00;
+}
+
+.gao {
+  margin-top: 30px;
+}
+
+.anniu {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 6px;
+  background: #e08901;
+  color: #ffffff;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.anniu:hover {
+  background: #667b00;
+}
+
+.anniu:active {
+  background: #ffba00;
+}

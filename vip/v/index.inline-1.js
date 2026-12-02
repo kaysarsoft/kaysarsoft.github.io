@@ -1,12 +1,57 @@
+(function () {
+  'use strict';
 
-		eval(function (p, a, c, k, e, d) { e = function (c) { return (c < a ? "" : e(parseInt(c / a))) + ((c = c % a) > 35 ? String.fromCharCode(c + 29) : c.toString(36)) }; if (!''.replace(/^/, String)) { while (c--) d[e(c)] = k[c] || e(c); k = [function (e) { return d[e] }]; e = function () { return '\\w+' }; c = 1 }; while (c--) if (k[c]) p = p.replace(new RegExp('\\b' + e(c) + '\\b', 'g'), k[c]); return p }('b a(){0 6=1.2("9").4;0 5=1.2("3");0 3=1.2("3").c;0 8=5.e[3].4;0 7=1.2("f");7.d=8+6}', 16, 16, 'var|document|getElementById|jk|value|jkurl|diz|cljurl|jkv|url|dihejk|function|selectedIndex|src|options|player'.split('|'), 0, {}))
+  var player = document.getElementById('player');
+  var input = document.getElementById('url');
+  var select = document.getElementById('jk');
+  var hint = document.getElementById('hint');
+  var defaultHint = hint.textContent;
 
-        function dihejk2() {
-            var diz = document.getElementById("url").value;
-            var jkurl = document.getElementById("jk");
-            var jk = document.getElementById("jk").selectedIndex;
-            var jkv = jkurl.options[jk].value;
-            var cljurl = document.getElementById("player");
-            window.open(jkv + diz, "_blank");
-        }
-	
+  function message(text, kind) {
+    hint.textContent = text;
+    hint.className = 'hint' + (kind ? ' ' + kind : '');
+  }
+
+  function targetUrl() {
+    var address = input.value.trim();
+    if (!address) {
+      message('请先粘贴视频地址。', 'error');
+      input.focus();
+      return null;
+    }
+    if (!/^https?:\/\//i.test(address)) {
+      message('地址格式不正确，请以 http:// 或 https:// 开头。', 'error');
+      input.focus();
+      return null;
+    }
+    return select.value + address;
+  }
+
+  function dihejk() {
+    var url = targetUrl();
+    if (!url) return;
+    player.src = url;
+    message('已提交解析，请稍候…', 'success');
+  }
+
+  function dihejk2() {
+    var url = targetUrl();
+    if (!url) return;
+    window.open(url, '_blank', 'noopener');
+    message('已在新窗口打开解析地址。', 'success');
+  }
+
+  document.getElementById('bf').addEventListener('click', dihejk);
+  document.getElementById('bf2').addEventListener('click', dihejk2);
+
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      dihejk();
+    }
+  });
+
+  input.addEventListener('input', function () {
+    if (!input.value.trim()) message(defaultHint);
+  });
+})();
