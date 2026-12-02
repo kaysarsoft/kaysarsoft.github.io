@@ -1,55 +1,76 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>音乐解析工具 - 夜狼电子商务团队</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音乐搜索器 - 多站合一音乐搜索、在线试听与下载</title>
 <link rel="canonical" href="https://kaysarsoft.com/vip/music/">
-<meta name="description" content="在线音乐解析工具，提供便捷的音乐内容解析与体验。">
+<meta name="description" content="音乐搜索器，支持 QQ 音乐、网易云音乐，输入歌名、ID 或分享链接即可在线试听、查看歌词并下载音乐。">
+<meta name="keywords" content="音乐搜索,音乐解析,在线试听,歌词下载,网易云音乐,QQ音乐">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="夜狼电子商务团队">
-<meta property="og:title" content="音乐解析工具 - 夜狼电子商务团队">
-<meta property="og:description" content="在线音乐解析工具，提供便捷的音乐内容解析与体验。">
+<meta property="og:title" content="音乐搜索器 - 多站合一音乐搜索、在线试听与下载">
+<meta property="og:description" content="音乐搜索器，支持 QQ 音乐、网易云音乐，输入歌名、ID 或分享链接即可在线试听、查看歌词并下载音乐。">
 <meta property="og:url" content="https://kaysarsoft.com/vip/music/">
-    <link rel="stylesheet" href="index.inline-1.css">
+<link rel="stylesheet" href="index.inline-1.css">
+<script src="index.inline-1.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <h1>🎵 音乐解析工具</h1>
-        
-        <div class="search-section">
-            <div class="form-group">
-                <label for="search-input">音乐搜索关键词</label>
-                <input type="text" id="search-input" placeholder="请输入歌曲名称或歌手">
-            </div>
-            
-            <div class="params-section">
-                <h3>请求参数</h3>
-                <div class="param-item">
-                    <input type="text" class="param-key" placeholder="参数名" value="key1">
-                    <input type="text" class="param-value" placeholder="参数值" value="value1">
-                </div>
-                <div class="param-item">
-                    <input type="text" class="param-key" placeholder="参数名" value="key2">
-                    <input type="text" class="param-value" placeholder="参数值" value="value2">
-                </div>
-                <button type="button" class="add-param" onclick="addParam()">+ 添加参数</button>
-            </div>
-            
-            <div class="method-selector">
-                <button class="method-btn active" onclick="setMethod('GET')">GET请求</button>
-                <button class="method-btn" onclick="setMethod('POST')">POST请求</button>
-            </div>
-            
-            <button onclick="parseMusic()">开始解析</button>
-        </div>
-        
-        <div class="result-section">
-            <h2>解析结果</h2>
-            <div id="result" class="result">请点击上方按钮开始解析</div>
-        </div>
+<div class="page">
+  <header class="hero">
+    <h1>🎵 音乐搜索器</h1>
+    <p>多站合一音乐搜索 · 在线试听 · 歌词与下载</p>
+  </header>
+
+  <section class="card">
+    <div class="tabs" role="tablist" aria-label="搜索方式">
+      <button type="button" class="tab active" data-filter="name" role="tab" aria-selected="true">音乐名称</button>
+      <button type="button" class="tab" data-filter="id" role="tab" aria-selected="false">音乐 ID</button>
+      <button type="button" class="tab" data-filter="url" role="tab" aria-selected="false">音乐地址</button>
     </div>
-    
-    <script src="index.inline-1.js"></script>
+
+    <form id="search-form" class="search-form" autocomplete="off">
+      <input id="keyword" type="text" placeholder="例如：晴天 周杰伦" aria-label="搜索关键词" required>
+      <button id="submit" type="submit">搜索</button>
+    </form>
+
+    <div id="platforms" class="platforms" aria-label="音乐平台">
+      <button type="button" class="platform" data-server="netease">网易云</button>
+      <button type="button" class="platform active" data-server="tencent">QQ 音乐</button>
+    </div>
+
+    <p id="message" class="message" role="status" aria-live="polite">输入歌名、ID 或音乐链接开始搜索。</p>
+    <div id="result-list" class="result-list" role="list" aria-label="搜索结果" hidden></div>
+  </section>
+
+  <section id="result-panel" class="card result-panel" hidden>
+    <div class="player-area">
+      <img id="cover" class="cover" alt="歌曲封面">
+      <div class="player-info">
+        <h2 id="song-title">—</h2>
+        <p id="song-author">—</p>
+        <audio id="audio" controls preload="none">你的浏览器不支持音频播放。</audio>
+        <div class="actions">
+          <a id="download-btn" class="btn primary" href="#" download>下载音乐</a>
+          <a id="lrc-btn" class="btn" href="#">下载歌词</a>
+        </div>
+      </div>
+    </div>
+    <pre id="lrc" class="lrc">暂无歌词</pre>
+  </section>
+
+  <section class="card help">
+    <h2>如何使用</h2>
+    <ul>
+      <li><b>音乐名称</b>：选好平台后输入“歌名 歌手”匹配度更高，例如 <code>晴天 周杰伦</code>。</li>
+      <li><b>音乐 ID</b>：网易填数字 ID（如 <code>25906124</code>），QQ 填歌曲 MID（如 <code>0039MnYb0qxYhV</code>）。</li>
+      <li><b>音乐地址</b>：粘贴歌曲分享链接，会自动识别平台与 ID。</li>
+      <li>搜索结果可点击列表切换；播放地址由平台实时生成，部分会员/下架歌曲可能无法播放。</li>
+    </ul>
+    <p class="disclaimer">本站仅提供检索与转码服务，不存储任何音乐文件，请支持正版。</p>
+  </section>
+
+  <footer>© 夜狼电子商务团队 · 音乐搜索器</footer>
+</div>
 </body>
 </html>
