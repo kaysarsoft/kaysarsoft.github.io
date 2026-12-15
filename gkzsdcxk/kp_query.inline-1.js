@@ -1,12 +1,20 @@
-
     let DATA = normalizeData(JSON.parse(document.getElementById('data').textContent));
+    const CHAPTER_CONFIG = DATA.chapters || { textbooks: [], map: {} };
     const state = {
       selected: null,
       ranking: [],
       kpIndex: new Map(),
       qIndex: new Map(),
       qByKp: new Map(),
-      kpCounts: new Map()
+      kpCounts: new Map(),
+      searchable: [],
+      bookIndex: 0,
+      expandedChapters: new Set(),
+      chartNodes: {
+        cognitive: document.getElementById('chart-cognitive'),
+        exams: document.getElementById('chart-exams'),
+        modules: document.getElementById('chart-modules')
+      }
     };
 
     const I18N = {
@@ -24,7 +32,7 @@
       search: "\u67e5\u8be2",
       clear: "\u6e05\u7a7a",
       loadDb: "\u52a0\u8f7d\u6570\u636e\u5e93",
-      loadDbStatus: "\u5f53\u524d\uff1a\u5185\u7f6e\u6570\u636e",
+      loadDbStatus: "当前：内置数据（人工标注）",
       loadDbLoadedPrefix: "\u5df2\u52a0\u8f7d\uff1a",
       loadDbLoading: "Loading...",
       loadDbInvalid: "\u6570\u636e\u5e93\u683c\u5f0f\u4e0d\u6b63\u786e",
@@ -44,6 +52,10 @@
       noMatch: "\u6ca1\u6709\u5339\u914d\u7684\u8003\u70b9",
       sectionFallback: "\u672a\u5206\u533a",
       scoreLabel: "\u5339\u914d\u5206\u6570",
+      chapterTitle: "按教材章节查询",
+      switchBook: "切换教材",
+      manualLabel: "人工标注",
+      yearLabel: "年份",
       questionUnit: "\u9898",
       questionPrefix: "\u7b2c",
       countPrefix: "\u5171",
@@ -68,7 +80,11 @@
       statKp: document.getElementById('stat-kp'),
       statSelected: document.getElementById('stat-selected'),
       selectedPanel: document.getElementById('selected-panel'),
-      rankLimit: document.getElementById('rank-limit')
+      rankLimit: document.getElementById('rank-limit'),
+      chapterVolume: document.getElementById('chapter-volume'),
+      chapterTree: document.getElementById('chapter-tree'),
+      switchBookBtn: document.getElementById('switch-book-btn'),
+      bookSelect: document.getElementById('book-select')
     };
 
     function applyStaticText() {
@@ -79,7 +95,7 @@
         }
       };
 
-      document.title = I18N.title;
+      document.title = `${I18N.title} - 夜狼电子商务团队`;
       setText('page-title', I18N.title);
       setText('page-subtitle', I18N.subtitle);
       setText('page-badge', I18N.badge);
@@ -90,6 +106,10 @@
       setText('rank-title', I18N.rankTitle);
       setText('rank-label', I18N.rankLabel);
       setText('filter-title', I18N.filterTitle);
+      setText('chapter-title', I18N.chapterTitle);
+      if (elements.switchBookBtn) {
+        elements.switchBookBtn.textContent = I18N.switchBook;
+      }
 
       elements.searchInput.placeholder = I18N.searchPlaceholder;
       elements.searchBtn.textContent = I18N.search;
@@ -112,12 +132,19 @@
       const knowledgePoints = Array.isArray(base.knowledge_points) ? base.knowledge_points : [];
       return {
         stats: base.stats && typeof base.stats === 'object' ? { ...base.stats } : {},
+        meta: base.meta && typeof base.meta === 'object' ? base.meta : {},
         knowledge_points: knowledgePoints.map((kp, idx) => ({
           ...kp,
           id: kp.id ?? (idx + 1)
         })),
         questions: Array.isArray(base.questions) ? base.questions : [],
-        qkp: Array.isArray(base.qkp) ? base.qkp : []
+        chapters: base.chapters && typeof base.chapters === 'object' ? base.chapters : { textbooks: [], map: {} },
+        qkp: (Array.isArray(base.qkp) ? base.qkp : []).map(link => ({
+          question_id: Number(link.question_id),
+          knowledge_point_id: Number(link.knowledge_point_id),
+          score: Number(link.score) || 0,
+          method: link.method || null
+        }))
       };
     }
 
@@ -167,6 +194,7 @@
       });
       return {
         stats: {},
+        meta: {},
         knowledge_points: knowledgePoints,
         questions: [],
         qkp: []
@@ -187,6 +215,7 @@
       state.qIndex = new Map();
       state.qByKp = new Map();
       state.kpCounts = new Map();
+      state.searchable = [];
     }
 
     function updateStats() {
@@ -224,17 +253,18 @@
         if (question) {
           state.qByKp.get(link.knowledge_point_id).push({
             question,
-            score: link.score
+            score: Number(link.score) || 0,
+            method: link.method || null
           });
         }
       });
 
       const includeZeroCounts = DATA.qkp.length === 0;
-      state.ranking = DATA.knowledge_points.map(kp => ({
+      state.searchable = DATA.knowledge_points.map(kp => ({
         ...kp,
         count: state.kpCounts.get(kp.id) || 0
-      })).filter(kp => includeZeroCounts || kp.count > 0)
-        .sort((a, b) => (b.count - a.count) || (a.id - b.id));
+      })).sort((a, b) => (b.count - a.count) || (a.id - b.id));
+      state.ranking = state.searchable.filter(kp => includeZeroCounts || kp.count > 0);
 
       for (const [, list] of state.qByKp.entries()) {
         list.sort((a, b) => {
@@ -247,10 +277,194 @@
     }
 
     function setStats(selectedCount) {
+      const setChip = (id, text) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = text;
+      };
+      setChip('chip-exams', `${DATA.stats.exams} 套真题`);
+      setChip('chip-questions', `${DATA.stats.questions} 道试题`);
+      setChip('chip-kp', `${DATA.stats.knowledge_points} 个考点`);
       elements.statExams.textContent = DATA.stats.exams;
       elements.statQuestions.textContent = DATA.stats.questions;
       elements.statKp.textContent = DATA.stats.knowledge_points;
       elements.statSelected.textContent = selectedCount ?? '-';
+    }
+
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function svgEl(tag, attrs, text) {
+      const node = document.createElementNS(SVG_NS, tag);
+      Object.keys(attrs || {}).forEach(key => node.setAttribute(key, attrs[key]));
+      if (text != null) {
+        node.textContent = String(text);
+      }
+      return node;
+    }
+
+    function clearNode(node) {
+      if (!node) return;
+      node.textContent = '';
+    }
+
+    function renderCognitiveChart() {
+      const host = state.chartNodes.cognitive;
+      if (!host) return;
+      clearNode(host);
+      const meta = DATA.meta || {};
+      const cogMap = meta.cognitive || {};
+      const palette = { '了解': '#2563eb', '理解': '#f59e0b', '应用': '#0d9488' };
+      const counts = new Map();
+      Object.keys(cogMap).forEach(id => {
+        const name = cogMap[id] || I18N.uncategorized;
+        counts.set(name, (counts.get(name) || 0) + 1);
+      });
+      const rows = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      const total = rows.reduce((sum, row) => sum + row[1], 0);
+      if (!total) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = I18N.noStats;
+        host.appendChild(empty);
+        return;
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'donut-wrap';
+      const svg = svgEl('svg', { viewBox: '0 0 116 116', 'aria-hidden': 'true' });
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      svg.appendChild(svgEl('circle', { cx: 58, cy: 58, r: radius, fill: 'none', stroke: '#eef2f8', 'stroke-width': 13 }));
+      let offset = 0;
+      rows.forEach(([name, count]) => {
+        const length = (count / total) * circumference;
+        const color = palette[name] || '#7c3aed';
+        svg.appendChild(svgEl('circle', {
+          cx: 58, cy: 58, r: radius, fill: 'none', stroke: color, 'stroke-width': 13,
+          'stroke-dasharray': `${length - 2} ${circumference - length + 2}`,
+          'stroke-dashoffset': -offset, transform: 'rotate(-90 58 58)', 'stroke-linecap': 'round'
+        }));
+        offset += length;
+      });
+      wrap.appendChild(svg);
+      const center = document.createElement('div');
+      center.className = 'donut-center';
+      const strong = document.createElement('strong');
+      strong.textContent = String(total);
+      const label = document.createElement('span');
+      label.textContent = '考点总数';
+      center.append(strong, label);
+      wrap.appendChild(center);
+      host.appendChild(wrap);
+
+      const legend = document.createElement('div');
+      legend.className = 'legend';
+      rows.forEach(([name, count]) => {
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        const dot = document.createElement('span');
+        dot.className = 'legend-dot';
+        dot.style.background = palette[name] || '#7c3aed';
+        const text = document.createElement('span');
+        text.className = 'legend-label';
+        text.textContent = name;
+        const value = document.createElement('span');
+        value.className = 'legend-value';
+        value.textContent = String(count);
+        item.append(dot, text, value);
+        legend.appendChild(item);
+      });
+      host.appendChild(legend);
+    }
+
+    function renderExamsChart() {
+      const host = state.chartNodes.exams;
+      if (!host) return;
+      clearNode(host);
+      const groups = new Map();
+      DATA.questions.forEach(q => {
+        const key = `${q.exam_year ?? ''}||${q.exam_code || ''}`;
+        groups.set(key, (groups.get(key) || 0) + 1);
+      });
+      const meta = DATA.meta || {};
+      const labels = new Map((Array.isArray(meta.exams) ? meta.exams : []).map(e => [e.code, e.label]));
+      const rows = Array.from(groups.entries()).map(([key, count]) => {
+        const parts = key.split('||');
+        return { year: parts[0], code: parts[1], count, label: labels.get(parts[1]) || parts[0] };
+      }).sort((a, b) => String(a.year).localeCompare(String(b.year)));
+      if (!rows.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = I18N.noStats;
+        host.appendChild(empty);
+        return;
+      }
+      const max = Math.max(...rows.map(row => row.count), 1);
+      rows.forEach((row, idx) => {
+        const col = document.createElement('div');
+        col.className = 'bar-col' + (idx === rows.length - 1 ? ' is-latest' : '');
+        const value = document.createElement('span');
+        value.className = 'bar-value';
+        value.textContent = String(row.count);
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.height = `${(row.count / max) * 100}%`;
+        fill.style.animationDelay = `${idx * 60}ms`;
+        track.appendChild(fill);
+        const label = document.createElement('span');
+        label.className = 'bar-label';
+        label.textContent = row.year;
+        label.title = row.label;
+        col.append(value, track, label);
+        host.appendChild(col);
+      });
+    }
+
+    function renderModulesChart() {
+      const host = state.chartNodes.modules;
+      if (!host) return;
+      clearNode(host);
+      const counts = new Map();
+      DATA.knowledge_points.forEach(kp => {
+        const name = kp.module || I18N.uncategorized;
+        counts.set(name, (counts.get(name) || 0) + 1);
+      });
+      const rows = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      if (!rows.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = I18N.noStats;
+        host.appendChild(empty);
+        return;
+      }
+      const max = Math.max(...rows.map(row => row[1]), 1);
+      rows.forEach(([name, count], idx) => {
+        const row = document.createElement('div');
+        row.className = 'hbar-row';
+        const label = document.createElement('span');
+        label.className = 'hbar-label';
+        label.textContent = name;
+        label.title = name;
+        const track = document.createElement('div');
+        track.className = 'hbar-track';
+        const fill = document.createElement('div');
+        fill.className = 'hbar-fill';
+        fill.style.width = `${(count / max) * 100}%`;
+        fill.style.animationDelay = `${idx * 35}ms`;
+        track.appendChild(fill);
+        const value = document.createElement('span');
+        value.className = 'hbar-value';
+        value.textContent = String(count);
+        row.append(label, track, value);
+        host.appendChild(row);
+      });
+    }
+
+    function renderInsights() {
+      renderCognitiveChart();
+      renderExamsChart();
+      renderModulesChart();
     }
 
     function renderRanking() {
@@ -266,16 +480,33 @@
         const card = document.createElement('div');
         card.className = 'ranking-item';
         card.dataset.kpId = item.id;
+        card.dataset.rank = String(idx + 1);
         card.style.animationDelay = `${idx * 35}ms`;
-        card.innerHTML = `
-          <div class="ranking-title">${item.content}</div>
-          <div class="bar"><span style="width:${(item.count / max) * 100}%"></span></div>
-          <div class="meta">
-            <span>${item.module ?? I18N.uncategorized} ${I18N.dot} ${item.topic ?? ''}</span>
-            <span>${item.count}${I18N.questionUnit}</span>
-          </div>
-        `;
+        const title = document.createElement('div');
+        title.className = 'ranking-title';
+        title.textContent = item.content;
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const fill = document.createElement('span');
+        fill.style.width = `${(item.count / max) * 100}%`;
+        bar.appendChild(fill);
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const category = document.createElement('span');
+        category.textContent = `${item.module ?? I18N.uncategorized} ${I18N.dot} ${item.topic ?? ''}`;
+        const count = document.createElement('span');
+        count.textContent = `${item.count}${I18N.questionUnit}`;
+        meta.append(category, count);
+        card.append(title, bar, meta);
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
         card.addEventListener('click', () => selectKnowledgePoint(item));
+        card.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectKnowledgePoint(item);
+          }
+        });
         elements.ranking.appendChild(card);
       });
       highlightSelected();
@@ -292,14 +523,26 @@
         card.className = 'kp-item';
         card.dataset.kpId = item.id;
         card.style.animationDelay = `${idx * 30}ms`;
-        card.innerHTML = `
-          <div class="ranking-title">${item.content}</div>
-          <div class="meta">
-            <span>${item.module ?? I18N.uncategorized} ${I18N.dot} ${item.topic ?? ''}</span>
-            <span>${item.count}${I18N.questionUnit}</span>
-          </div>
-        `;
+        const title = document.createElement('div');
+        title.className = 'ranking-title';
+        title.textContent = item.content;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const category = document.createElement('span');
+        category.textContent = `${item.module ?? I18N.uncategorized} ${I18N.dot} ${item.topic ?? ''}`;
+        const count = document.createElement('span');
+        count.textContent = `${item.count}${I18N.questionUnit}`;
+        meta.append(category, count);
+        card.append(title, meta);
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
         card.addEventListener('click', () => selectKnowledgePoint(item));
+        card.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectKnowledgePoint(item);
+          }
+        });
         elements.kpResults.appendChild(card);
       });
       highlightSelected();
@@ -316,17 +559,19 @@
     }
 
     function renderSelectedPanel() {
+      elements.selectedPanel.innerHTML = '';
+      const title = document.createElement('div');
+      title.className = 'selected-title';
+      const meta = document.createElement('div');
+      meta.className = 'selected-meta';
       if (!state.selected) {
-        elements.selectedPanel.innerHTML = `
-          <div class="selected-title">${I18N.noSelectionTitle}</div>
-          <div class="selected-meta">${I18N.noSelectionMeta}</div>
-        `;
-        return;
+        title.textContent = I18N.noSelectionTitle;
+        meta.textContent = I18N.noSelectionMeta;
+      } else {
+        title.textContent = state.selected.content;
+        meta.textContent = `${state.selected.module ?? I18N.uncategorized} ${I18N.dot} ${state.selected.topic ?? ''} ${I18N.dot} ${I18N.countPrefix}${state.selected.count}${I18N.questionUnit}`;
       }
-      elements.selectedPanel.innerHTML = `
-        <div class="selected-title">${state.selected.content}</div>
-        <div class="selected-meta">${state.selected.module ?? I18N.uncategorized} ${I18N.dot} ${state.selected.topic ?? ''} ${I18N.dot} ${I18N.countPrefix}${state.selected.count}${I18N.questionUnit}</div>
-      `;
+      elements.selectedPanel.append(title, meta);
     }
 
     function renderQuestions(list) {
@@ -350,15 +595,184 @@
         text.textContent = item.question.text;
         const tags = document.createElement('div');
         tags.className = 'tags';
-        tags.innerHTML = `
-          <span class="tag">${item.question.section ?? I18N.sectionFallback}</span>
-          <span class="tag">${I18N.scoreLabel} ${item.score.toFixed(3)}</span>
-        `;
+        const makeTag = text => {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = text;
+          return tag;
+        };
+        tags.appendChild(makeTag(item.question.section ?? I18N.sectionFallback));
+        if (item.question.exam_year != null) {
+          tags.appendChild(makeTag(`${item.question.exam_year}`));
+        }
+        if (item.method === 'manual') {
+          tags.appendChild(makeTag(I18N.manualLabel));
+        } else if (item.score != null && item.score < 1) {
+          tags.appendChild(makeTag(`${I18N.scoreLabel} ${Number(item.score).toFixed(3)}`));
+        }
         card.appendChild(summary);
         card.appendChild(text);
         card.appendChild(tags);
         elements.questions.appendChild(card);
       });
+    }
+
+
+    function countChapterQuestions(kps) {
+      const ids = new Set(kps.map(kp => kp.id));
+      const seen = new Set();
+      DATA.qkp.forEach(link => {
+        if (ids.has(link.knowledge_point_id)) {
+          seen.add(link.question_id);
+        }
+      });
+      return seen.size;
+    }
+
+    function selectChapter(chapter, kps, bookName) {
+      const ids = new Set(kps.map(kp => kp.id));
+      const seen = new Set();
+      const list = [];
+      DATA.qkp.forEach(link => {
+        if (!ids.has(link.knowledge_point_id)) return;
+        const question = state.qIndex.get(link.question_id);
+        if (!question || seen.has(question.id)) return;
+        seen.add(question.id);
+        list.push({ question, score: link.score, method: link.method });
+      });
+      list.sort((a, b) => {
+        if (a.question.exam_year !== b.question.exam_year) {
+          return a.question.exam_year - b.question.exam_year;
+        }
+        return a.question.number - b.question.number;
+      });
+      state.selected = {
+        id: null,
+        content: `${chapter.name}（本章考点）`,
+        module: bookName,
+        topic: `共 ${kps.length} 个考点`,
+        count: list.length
+      };
+      setStats(list.length);
+      renderSelectedPanel();
+      renderQuestions(list);
+      highlightSelected();
+    }
+
+    function getChapterKpIds(chapterId) {
+      return Object.keys(CHAPTER_CONFIG.map || {})
+        .filter(id => (CHAPTER_CONFIG.map[id] || []).includes(chapterId))
+        .map(Number);
+    }
+
+    function renderChapterVolume() {
+      const books = CHAPTER_CONFIG.textbooks || [];
+      if (!books.length || !elements.chapterVolume) {
+        return;
+      }
+      if (state.bookIndex >= books.length) {
+        state.bookIndex = 0;
+      }
+      const book = books[state.bookIndex];
+      elements.chapterVolume.textContent = `${book.name} ${book.publisher || ''}`.trim();
+      if (elements.bookSelect) {
+        elements.bookSelect.innerHTML = '';
+        books.forEach((item, idx) => {
+          const option = document.createElement('option');
+          option.value = String(idx);
+          option.textContent = `${item.name} ${item.publisher || ''}`.trim();
+          option.selected = idx === state.bookIndex;
+          elements.bookSelect.appendChild(option);
+        });
+      }
+      renderChapterTree();
+    }
+
+    function renderChapterTree() {
+      if (!elements.chapterTree) {
+        return;
+      }
+      elements.chapterTree.innerHTML = '';
+      const books = CHAPTER_CONFIG.textbooks || [];
+      const book = books[state.bookIndex];
+      if (!book) {
+        return;
+      }
+      (book.chapters || []).forEach(chapter => {
+        const kps = getChapterKpIds(chapter.id)
+          .map(id => state.searchable.find(k => k.id === id))
+          .filter(Boolean);
+        const node = document.createElement('div');
+        node.className = 'chapter-node';
+        const row = document.createElement('div');
+        row.className = 'chapter-row';
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'chapter-toggle';
+        const expanded = state.expandedChapters.has(chapter.id);
+        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        toggle.textContent = expanded ? '−' : '+';
+        const label = document.createElement('span');
+        label.className = 'chapter-label';
+        label.textContent = chapter.name;
+        const count = document.createElement('span');
+        count.className = 'chapter-count';
+        count.textContent = String(kps.length);
+        row.append(toggle, label, count);
+        node.appendChild(row);
+
+        const children = document.createElement('div');
+        children.className = 'chapter-children';
+        children.hidden = !expanded;
+        const allRow = document.createElement('div');
+        allRow.className = 'chapter-kp chapter-all';
+        allRow.tabIndex = 0;
+        allRow.setAttribute('role', 'button');
+        allRow.textContent = `查看本章全部真题（${countChapterQuestions(kps)}）`;
+        allRow.addEventListener('click', () => selectChapter(chapter, kps, book.name));
+        allRow.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectChapter(chapter, kps, book.name);
+          }
+        });
+        children.appendChild(allRow);
+        kps.forEach(kp => {
+          const leaf = document.createElement('div');
+          leaf.className = 'chapter-kp';
+          leaf.dataset.kpId = kp.id;
+          leaf.tabIndex = 0;
+          leaf.setAttribute('role', 'button');
+          leaf.textContent = kp.content;
+          leaf.title = kp.content;
+          const choose = () => {
+            selectKnowledgePoint(kp);
+            highlightSelected();
+          };
+          leaf.addEventListener('click', choose);
+          leaf.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              choose();
+            }
+          });
+          children.appendChild(leaf);
+        });
+
+        const flip = () => {
+          if (state.expandedChapters.has(chapter.id)) {
+            state.expandedChapters.delete(chapter.id);
+          } else {
+            state.expandedChapters.add(chapter.id);
+          }
+          renderChapterTree();
+        };
+        toggle.addEventListener('click', flip);
+        label.addEventListener('click', flip);
+        node.appendChild(children);
+        elements.chapterTree.appendChild(node);
+      });
+      highlightSelected();
     }
 
     function selectKnowledgePoint(item) {
@@ -374,11 +788,13 @@
       const query = elements.searchInput.value.trim();
       if (!query) {
         renderKpResults([], I18N.noKeyword);
+    renderChapterVolume();
         return;
       }
-      const list = state.ranking.filter(kp => {
-        const base = `${kp.content} ${kp.topic ?? ''} ${kp.module ?? ''}`;
-        return base.includes(query);
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      const list = state.searchable.filter(kp => {
+        const base = `${kp.content} ${kp.topic ?? ''} ${kp.module ?? ''}`.toLowerCase();
+        return terms.every(term => base.includes(term));
       });
       renderKpResults(list, I18N.noMatch);
     }
@@ -403,6 +819,7 @@
       DATA = normalizeData(raw);
       buildIndex();
       renderRanking();
+      renderInsights();
       clearSelection();
       if (elements.loadDbStatus) {
         elements.loadDbStatus.textContent = label;
@@ -552,17 +969,19 @@
       })) : [];
 
       const qkp = hasQkp ? queryRows(db, `
-        SELECT question_id, knowledge_point_id, score
+        SELECT question_id, knowledge_point_id, score, method
         FROM question_knowledge_points
         ORDER BY question_id, knowledge_point_id
       `).map(row => ({
         question_id: Number(row.question_id),
         knowledge_point_id: Number(row.knowledge_point_id),
-        score: Number(row.score) || 0
+        score: Number(row.score) || 0,
+        method: row.method || null
       })) : [];
 
       return {
         stats: {},
+        meta: raw && raw.meta && typeof raw.meta === 'object' ? raw.meta : {},
         knowledge_points: knowledgePoints,
         questions,
         qkp
@@ -643,6 +1062,21 @@
     });
     elements.clearBtn.addEventListener('click', clearSelection);
     elements.rankLimit.addEventListener('change', renderRanking);
+    if (elements.switchBookBtn) {
+      elements.switchBookBtn.addEventListener('click', () => {
+        const books = CHAPTER_CONFIG.textbooks || [];
+        state.bookIndex = (state.bookIndex + 1) % Math.max(books.length, 1);
+        state.expandedChapters.clear();
+        renderChapterVolume();
+      });
+    }
+    if (elements.bookSelect) {
+      elements.bookSelect.addEventListener('change', event => {
+        state.bookIndex = Number(event.target.value) || 0;
+        state.expandedChapters.clear();
+        renderChapterVolume();
+      });
+    }
     elements.loadWasmBtn.addEventListener('click', () => {
       elements.loadWasmInput.click();
     });
@@ -664,7 +1098,8 @@
     buildIndex();
     setStats('-');
     renderRanking();
+    renderInsights();
     renderSelectedPanel();
     renderQuestions([]);
     renderKpResults([], I18N.noKeyword);
-  
+    renderChapterVolume();
