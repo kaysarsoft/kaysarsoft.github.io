@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LanCast · 局域网屏幕共享 | 下载与安装</title>
+<meta name="description" content="LanCast 是一款轻量局域网屏幕与声音共享工具：观看端无需安装软件，浏览器打开即可看。支持 Windows / Linux（银河麒麟 V10 SP1）amd64 与 arm64。">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://kaysarsoft.com/lancast/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LanCast · 局域网屏幕共享 | 下载与安装">
+<meta property="og:description" content="观看端无需安装软件，浏览器即看；支持 Windows / Linux（银河麒麟）amd64 与 arm64。">
+<meta property="og:url" content="https://kaysarsoft.com/lancast/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d10'/%3E%3Crect x='12' y='15' width='40' height='27' rx='5' fill='none' stroke='%2335d07f' stroke-width='4'/%3E%3Cpath d='M22 52h20' stroke='%2335d07f' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='28.5' r='4' fill='%2335d07f'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0d10;--card:#12171e;--line:rgba(255,255,255,.1);--text:#e8eef5;--muted:#98a5b5;--accent:#35d07f;--blue:#5ab0ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(900px 420px at 12% -10%,rgba(53,208,127,.08),transparent 60%),var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2{text-wrap:balance}
+code,pre{font-family:var(--mono)}
+code{background:rgba(90,176,255,.1);border:1px solid rgba(90,176,255,.16);padding:1px 5px;border-radius:5px;font-size:.88em;color:#cfe6ff;overflow-wrap:anywhere}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:6px 12px;z-index:99}
+
+/* 导航 */
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{color:var(--text);font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand:hover{text-decoration:none}
+.brand b{font-size:11px;font-weight:500;color:var(--muted)}
+.nav-links{display:flex;gap:18px;font-size:14px}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+
+/* 通用 */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.1);text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04150c}
+.btn.primary:hover{background:#4cea96}
+.btn.sm{padding:6px 13px;font-size:13px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{margin:0 0 8px;font-size:clamp(22px,3vw,28px)}
+.sub{margin:0 0 26px;color:var(--muted);font-size:14px}
+
+/* 首屏 */
+.hero{padding:68px 0 60px}
+.hero h1{margin:0 0 14px;font-size:clamp(30px,5vw,46px);line-height:1.2}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:0 0 22px;color:var(--muted);max-width:660px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(255,255,255,.03)}
+
+/* 特性 */
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.feat h3{margin:0 0 4px;font-size:15px}
+.feat p{margin:0;color:var(--muted);font-size:13px}
+
+/* 下载与命令 */
+.platforms{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:22px}
+.platforms th,.platforms td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+.platforms th{color:var(--muted);font-weight:600;font-size:12px}
+.platforms td:last-child{text-align:right;white-space:nowrap}
+.platforms code{font-size:12px}
+.platforms tbody tr:hover{background:rgba(255,255,255,.025)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:12px;padding:3px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.copy.ok{color:var(--accent);border-color:var(--accent)}
+.cmd pre{margin:0;padding:13px 14px;overflow-x:auto;font-size:12.5px;line-height:1.6;color:#d9e6f2}
+.note{color:var(--muted);font-size:13px;margin:12px 0 0}
+
+/* 安装步骤 */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel ol{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px}
+.panel li{margin-bottom:7px}
+.panel li:last-child{margin-bottom:0}
+.panel pre{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.25);font-size:12px;overflow-x:auto}
+.meta{margin-top:16px;font-size:13px;color:var(--muted)}
+
+/* 常见问题与页脚 */
+.faq{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 18px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--accent);font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+footer{padding:30px 0 40px;color:var(--muted);font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
+footer p{margin:6px 0 0}
+.credit{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
+@media(max-width:720px){
+  .nav-links{display:none}
+  .feats,.cols{grid-template-columns:1fr}
+  .platforms th:nth-child(3),.platforms td:nth-child(3){display:none}
+  .platforms th,.platforms td{padding:10px 6px}
+  .hero{padding:48px 0 42px}
+  section{padding:42px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">跳转到主要内容</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">LanCast <b>v1.0.0</b></a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#download">下载</a><a href="#install">安装</a><a href="#faq">常见问题</a>
+    </nav>
+    <a class="btn primary sm" href="#download">下载安装包</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1>把本机屏幕，<span>实时共享到每一块屏幕</span></h1>
+      <p><strong>LanCast</strong> 是轻量的局域网屏幕共享工具：把电脑画面（Linux 上还可同传系统声音）实时共享给局域网内的 Windows、手机、平板。观看端<strong>无需安装任何软件</strong>，浏览器打开 <code>http://本机IP:5678/</code> 即可观看。</p>
+      <div class="actions">
+        <a class="btn primary" href="#download">下载 v1.0.0</a>
+        <a class="btn" href="#install">安装步骤</a>
+      </div>
+      <div class="tags">
+        <span class="tag">Windows / Linux</span><span class="tag">amd64 / arm64</span>
+        <span class="tag">单文件可执行 · 内置 Web 与 SQLite</span><span class="tag">局域网 · 无需外网</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>核心特性</h2>
+      <p class="sub">服务端一个可执行文件，观看端只要浏览器；画质、访问码与共享状态都可在 <code>/admin</code> 后台控制。</p>
+      <div class="feats">
+        <div class="feat"><h3>浏览器即看 · 多端同时观看</h3><p>服务端只抓一次屏幕并广播给所有观看端，电脑、平板、手机可同时看同一画面。</p></div>
+        <div class="feat"><h3>整屏或指定窗口</h3><p>可只投某个程序窗口；目标窗口被遮挡仍可见，最小化或关闭时自动回退整屏。</p></div>
+        <div class="feat"><h3>画质帧率自由调</h3><p>输出宽度 2160–800 六档、JPEG 画质 30–95、帧率 1–60 fps，可选叠加鼠标指针。</p></div>
+        <div class="feat"><h3>系统声音同传（Linux）</h3><p>Linux 端随画面实时传输 PulseAudio 系统声音；Windows 端暂不支持声音，不影响画面。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>下载 LanCast v1.0.0</h2>
+      <p class="sub">在 <a href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">Gitee Releases</a> 或 <a href="https://github.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">GitHub Releases</a> 的附件中下载对应平台压缩包，均带 SHA256 校验文件。Linux 执行 <code>uname -m</code>：<code>x86_64</code> 选 amd64，<code>aarch64</code> 选 arm64。</p>
+      <table class="platforms">
+        <thead><tr><th>平台</th><th>文件名</th><th>说明</th><th>获取</th></tr></thead>
+        <tbody>
+          <tr><td>Windows x64</td><td><code>lancast-windows-amd64.zip</code></td><td>最常用 · Win10/11</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Windows ARM64</td><td><code>lancast-windows-arm64.zip</code></td><td>骁龙本等 ARM 设备</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Linux amd64</td><td><code>lancast-linux-amd64.tar.gz</code></td><td><code>uname -m</code> 为 x86_64</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Linux arm64</td><td><code>lancast-linux-arm64.tar.gz</code></td><td>银河麒麟 V10 SP1 等</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Linux 一键安装</h3>
+      <div class="cmd">
+        <div class="cmd-head"><span>GitHub（经 v4.gh-proxy.org 加速）</span><button class="copy" type="button" data-copy='curl -fsSL "https://v4.gh-proxy.org/https://raw.githubusercontent.com/kaysarsoft/LanCast/master/install.sh" -o install.sh && sudo bash install.sh'>复制</button></div>
+        <pre><code>curl -fsSL "https://v4.gh-proxy.org/https://raw.githubusercontent.com/kaysarsoft/LanCast/master/install.sh" -o install.sh &amp;&amp; sudo bash install.sh</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-head"><span>Gitee 源码</span><button class="copy" type="button" data-copy='curl -fsSL "https://gitee.com/kaysarsoft/LanCast/raw/master/install.sh" -o install.sh && sudo bash install.sh'>复制</button></div>
+        <pre><code>curl -fsSL "https://gitee.com/kaysarsoft/LanCast/raw/master/install.sh" -o install.sh &amp;&amp; sudo bash install.sh</code></pre>
+      </div>
+      <p class="note">脚本自动识别架构、下载并校验安装包，安装到 <code>/opt/lancast</code>，注册 systemd 服务与 <code>sudo lancast</code> 管理菜单（更新 / 卸载 / 启停 / 状态 / 重置密码 / 日志）。</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>快速安装</h2>
+      <p class="sub">默认端口 <code>5678</code>，后台地址 <code>/admin</code>，默认账号 <code>admin</code>、密码 <code>kaysar123</code>（首次登录后请修改）。</p>
+      <div class="cols">
+        <div class="panel">
+          <h3>Windows</h3>
+          <ol>
+            <li>解压 <code>lancast-windows-amd64.zip</code>（ARM 用 arm64 包）到固定目录，如 <code>C:\LanCast</code>。</li>
+            <li>双击 <code>start_lancast.vbs</code> 后台启动（或 <code>start.bat</code> 看控制台）。</li>
+            <li>如弹防火墙提示，勾选「专用网络」并允许访问；停止服务双击 <code>stop_lancast.vbs</code>。</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Linux</h3>
+          <ol>
+            <li>推荐运行上方一键安装脚本，之后用 <code>sudo lancast</code> 打开管理菜单。</li>
+            <li>手动安装：解压后进入目录执行
+              <pre>tar -xzf lancast-linux-&lt;arch&gt;.tar.gz
+cd lancast-linux-&lt;arch&gt;
+bash start.sh</pre></li>
+            <li>需要 X11 / XWayland 桌面与 <code>libx11-6</code>；声音另需 PulseAudio 与带 <code>libmp3lame</code> 的 <code>ffmpeg</code>。</li>
+          </ol>
+        </div>
+      </div>
+      <p class="meta">安装后在同一局域网的设备浏览器打开 <code>http://本机IP:5678/</code> 观看，<code>/admin</code> 进入后台。</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>常见问题</h2>
+      <p class="sub">更多细节（命令行参数、API 示例、编译环境）见仓库 <a href="https://gitee.com/kaysarsoft/LanCast/blob/master/README.md" target="_blank" rel="noopener">README</a>。</p>
+      <div class="faq">
+        <details open><summary>观看端需要安装软件吗？</summary><p>不需要。同一局域网内用浏览器打开 <code>http://本机IP:5678/</code> 即可，画面只读，不会回传键鼠操作。</p></details>
+        <details><summary>为什么没有声音？</summary><p>Windows 端暂未适配声音采集；Linux 端需 PulseAudio 与带 <code>libmp3lame</code> 的 <code>ffmpeg</code>，并在后台开启「共享本机声音」。缺 ffmpeg 不影响画面。</p></details>
+        <details><summary>5678 端口被占用怎么办？</summary><p>启动时加 <code>--port 5679</code>（Linux 一键安装可用 <code>LANCAST_PORT=5679</code> 重装），Windows 可改 <code>start_lancast.vbs</code> 中的端口，并放行防火墙。</p></details>
+        <details><summary>忘记后台密码怎么办？</summary><p>停掉服务后删除程序目录下的 <code>lancast.db</code>（含 <code>-wal</code> / <code>-shm</code>）再启动，恢复默认密码；注意会同时清空访问码等配置。</p></details>
+        <details><summary>可以商用或二次开发吗？</summary><p>不可以。项目为源码可见（Source-Available）许可，禁止商业使用、修改与分发衍生作品，需授权请联系作者，详见 <a href="https://gitee.com/kaysarsoft/LanCast/blob/master/LICENSE" target="_blank" rel="noopener">LICENSE</a>。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://gitee.com/kaysarsoft/LanCast" target="_blank" rel="noopener">Gitee 仓库</a>
+      <a href="https://github.com/kaysarsoft/LanCast" target="_blank" rel="noopener">GitHub 仓库</a>
+      <a href="https://gitee.com/kaysarsoft/LanCast/blob/master/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://gitee.com/kaysarsoft/LanCast/blob/master/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+    </div>
+    <p>Copyright © 2026 kaysarsoft（凯撒）· LanCast v1.0.0 · 源码可见许可：禁止商业使用与二次开发。</p>
+    <div class="credit">由 <a href="https://kaysar.top" target="_blank" rel="noopener">夜狼 · kaysar.top</a> 提供 · <a href="https://kaysarsoft.com/about/" target="_blank" rel="noopener">关于作者</a> · <a href="https://icp.gov.moe/?keyword=20240167" target="_blank" rel="noopener">萌ICP备20240167号</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy") || "";
+      if (!text) return;
+      function done(ok) {
+        btn.textContent = ok ? "已复制" : "复制失败";
+        btn.classList.toggle("ok", !!ok);
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function () { btn.textContent = "复制"; btn.classList.remove("ok"); }, 1600);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
