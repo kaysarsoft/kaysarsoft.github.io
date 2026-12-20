@@ -167,7 +167,7 @@ fi
 
 # 构建安装包文件名（与 GitHub / Gitee Release Assets 一致）
 build_filename() {
-    echo "lancast-linux-${ARCH}.tar.gz"
+    echo "lancast-linux-${ARCH}.zip"
 }
 
 # 打印帮助信息
@@ -435,7 +435,7 @@ install_package_files() {
 }
 
 INSTALL() {
-    local archive="/tmp/lancast-install-$$.tar.gz"
+    local archive="/tmp/lancast-install-$$.zip"
 
     echo -e "\r\n${GREEN_COLOR}正在下载 LanCast 安装包...${RES}"
     if ! fetch_package "$archive"; then
@@ -590,7 +590,7 @@ UPDATE() {
         exit 1
     fi
 
-    local archive="/tmp/lancast-update-$$.tar.gz"
+    local archive="/tmp/lancast-update-$$.zip"
     echo -e "${GREEN_COLOR}正在停止 LanCast 服务...${RES}"
     systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
 
