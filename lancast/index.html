@@ -160,8 +160,8 @@ footer p{margin:6px 0 0}
         <tbody>
           <tr><td>Windows x64</td><td><code>lancast-windows-amd64.zip</code></td><td>最常用 · Win10/11</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
           <tr><td>Windows ARM64</td><td><code>lancast-windows-arm64.zip</code></td><td>骁龙本等 ARM 设备</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
-          <tr><td>Linux amd64</td><td><code>lancast-linux-amd64.tar.gz</code></td><td><code>uname -m</code> 为 x86_64</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
-          <tr><td>Linux arm64</td><td><code>lancast-linux-arm64.tar.gz</code></td><td>银河麒麟 V10 SP1 等</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Linux amd64</td><td><code>lancast-linux-amd64.zip</code></td><td><code>uname -m</code> 为 x86_64</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Linux arm64</td><td><code>lancast-linux-arm64.zip</code></td><td>银河麒麟 V10 SP1 等</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
         </tbody>
       </table>
 
@@ -174,7 +174,7 @@ footer p{margin:6px 0 0}
         <div class="cmd-head"><span>Gitee 源码</span><button class="copy" type="button" data-copy='curl -fsSL "https://gitee.com/kaysarsoft/LanCast/raw/master/install.sh" -o install.sh && sudo bash install.sh'>复制</button></div>
         <pre><code>curl -fsSL "https://gitee.com/kaysarsoft/LanCast/raw/master/install.sh" -o install.sh &amp;&amp; sudo bash install.sh</code></pre>
       </div>
-      <p class="note">脚本自动识别架构、下载并校验安装包，安装到 <code>/opt/lancast</code>，注册 systemd 服务与 <code>sudo lancast</code> 管理菜单（更新 / 卸载 / 启停 / 状态 / 重置密码 / 日志）。</p>
+      <p class="note">脚本自动识别架构、下载 zip 安装包（兼容内含 <code>tar.gz</code> 的发布包）并校验 SHA256，安装到 <code>/opt/lancast</code>，注册 systemd 服务与 <code>sudo lancast</code> 管理菜单（更新 / 卸载 / 启停 / 状态 / 重置密码 / 日志）。</p>
     </div>
   </section>
 
@@ -195,8 +195,9 @@ footer p{margin:6px 0 0}
           <h3>Linux</h3>
           <ol>
             <li>推荐运行上方一键安装脚本，之后用 <code>sudo lancast</code> 打开管理菜单。</li>
-            <li>手动安装：解压后进入目录执行
-              <pre>tar -xzf lancast-linux-&lt;arch&gt;.tar.gz
+            <li>手动安装：解压 zip（内含 <code>tar.gz</code>，需再解一层）后执行
+              <pre>unzip lancast-linux-&lt;arch&gt;.zip
+tar -xzf lancast-linux-&lt;arch&gt;.tar.gz
 cd lancast-linux-&lt;arch&gt;
 bash start.sh</pre></li>
             <li>需要 X11 / XWayland 桌面与 <code>libx11-6</code>；声音另需 PulseAudio 与带 <code>libmp3lame</code> 的 <code>ffmpeg</code>。</li>

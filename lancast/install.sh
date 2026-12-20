@@ -46,6 +46,10 @@ if ! command -v tar >/dev/null 2>&1; then
     handle_error 1 "未找到 tar 命令，请先安装"
 fi
 
+if ! command -v unzip >/dev/null 2>&1 && ! command -v python3 >/dev/null 2>&1; then
+    handle_error 1 "未找到 unzip 或 python3 命令，请先安装（用于解压 zip 安装包）"
+fi
+
 # 配置部分
 #######################
 # GitHub 相关配置
@@ -389,18 +393,35 @@ fetch_package() {
     esac
 }
 
-# 解压安装包并把文件放到 INSTALL_PATH（不删除 lancast.db 等运行数据）
+# 解压 zip 安装包并把文件放到 INSTALL_PATH（兼容 zip 内再包一层 tar.gz，不删除 lancast.db）
 install_package_files() {
     local archive="$1"
-    local tmpdir bindir bin
+    local tmpdir bindir bin inner
 
     tmpdir=$(mktemp -d) || return 1
-    if ! tar -xzf "$archive" -C "$tmpdir"; then
-        rm -rf "$tmpdir"
-        return 1
+    if command -v unzip >/dev/null 2>&1; then
+        if ! unzip -qo "$archive" -d "$tmpdir"; then
+            rm -rf "$tmpdir"
+            return 1
+        fi
+    else
+        if ! python3 -m zipfile -e "$archive" "$tmpdir"; then
+            rm -rf "$tmpdir"
+            return 1
+        fi
     fi
 
-    bin=$(find "$tmpdir" -maxdepth 3 -type f -name 'lancast-server' | head -n1)
+    # 兼容外层 zip 内再包一层 .tar.gz 的发布包
+    inner=$(find "$tmpdir" -maxdepth 3 -type f -name '*.tar.gz' | head -n1)
+    if [ -n "$inner" ]; then
+        if ! tar -xzf "$inner" -C "$tmpdir"; then
+            rm -rf "$tmpdir"
+            return 1
+        fi
+        rm -f "$inner"
+    fi
+
+    bin=$(find "$tmpdir" -maxdepth 4 -type f -name 'lancast-server' | head -n1)
     if [ -z "$bin" ]; then
         echo -e "${RED_COLOR}安装包内未找到 lancast-server${RES}"
         rm -rf "$tmpdir"
