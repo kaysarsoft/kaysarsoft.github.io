@@ -158,10 +158,10 @@ footer p{margin:6px 0 0}
       <table class="platforms">
         <thead><tr><th>平台</th><th>文件名</th><th>说明</th><th>获取</th></tr></thead>
         <tbody>
-          <tr><td>Windows x64</td><td><code>lancast-windows-amd64.zip</code></td><td>最常用 · Win10/11</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
-          <tr><td>Windows ARM64</td><td><code>lancast-windows-arm64.zip</code></td><td>骁龙本等 ARM 设备</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
-          <tr><td>Linux amd64</td><td><code>lancast-linux-amd64.zip</code></td><td><code>uname -m</code> 为 x86_64</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
-          <tr><td>Linux arm64</td><td><code>lancast-linux-arm64.zip</code></td><td>银河麒麟 V10 SP1 等</td><td><a class="btn sm" href="https://gitee.com/kaysarsoft/LanCast/releases" target="_blank" rel="noopener">下载</a></td></tr>
+          <tr><td>Windows x64</td><td><code>lancast-windows-amd64.zip</code></td><td>最常用 · Win10/11</td><td><a class="btn sm" href="https://v4.gh-proxy.org/https://github.com/kaysarsoft/LanCast/releases/latest/download/lancast-windows-amd64.zip">下载</a></td></tr>
+          <tr><td>Windows ARM64</td><td><code>lancast-windows-arm64.zip</code></td><td>骁龙本等 ARM 设备</td><td><a class="btn sm" href="https://v4.gh-proxy.org/https://github.com/kaysarsoft/LanCast/releases/latest/download/lancast-windows-arm64.zip">下载</a></td></tr>
+          <tr><td>Linux amd64</td><td><code>lancast-linux-amd64.zip</code></td><td><code>uname -m</code> 为 x86_64</td><td><a class="btn sm" href="https://v4.gh-proxy.org/https://github.com/kaysarsoft/LanCast/releases/latest/download/lancast-linux-amd64.zip">下载</a></td></tr>
+          <tr><td>Linux arm64</td><td><code>lancast-linux-arm64.zip</code></td><td>银河麒麟 V10 SP1 等</td><td><a class="btn sm" href="https://v4.gh-proxy.org/https://github.com/kaysarsoft/LanCast/releases/latest/download/lancast-linux-arm64.zip">下载</a></td></tr>
         </tbody>
       </table>
 
@@ -178,7 +178,7 @@ footer p{margin:6px 0 0}
         <div class="cmd-head"><span>本站</span><button class="copy" type="button" data-copy='curl -fsSL "https://www.kaysar.top/lancast/install.sh" -o install.sh && sudo bash install.sh'>复制</button></div>
         <pre><code>curl -fsSL "https://www.kaysar.top/lancast/install.sh" -o install.sh &amp;&amp; sudo bash install.sh</code></pre>
       </div>
-      <p class="note">脚本自动识别架构、下载 zip 安装包（兼容内含 <code>tar.gz</code> 的发布包）并校验 SHA256，安装到 <code>/opt/lancast</code>，注册 systemd 服务与 <code>sudo lancast</code> 管理菜单（更新 / 卸载 / 启停 / 状态 / 重置密码 / 日志）。</p>
+      <p class="note">脚本自动识别架构、下载 zip 安装包（兼容内含 <code>tar.gz</code> 的发布包）并校验 SHA256，安装到 <code>/opt/lancast</code>，注册开机自启的 systemd 服务与 <code>sudo lancast</code> 管理菜单；后台常驻运行，关闭终端不会中断访问。</p>
     </div>
   </section>
 

@@ -177,7 +177,7 @@ build_filename() {
 # 打印帮助信息
 print_usage() {
     echo "用法: $0 [命令] [安装路径]"
-    echo "  $0                      交互菜单（与 alist 一样，直接运行 lancast 即可出现选项）"
+    echo "  $0                      交互菜单（直接运行 lancast 即可出现选项）"
     echo "  $0 install [安装路径]    安装 LanCast（默认 /opt/lancast）"
     echo "  $0 update               更新 LanCast（保留 lancast.db）"
     echo "  $0 uninstall            卸载 LanCast（会删除 lancast.db）"
@@ -204,7 +204,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
     exit 0
 fi
 
-# 权限检查（与 alist 脚本一致：无参数菜单/状态/日志允许普通用户，其余操作需要 root）
+# 权限检查（无参数菜单/状态/日志允许普通用户，其余操作需要 root）
 if [ "$(id -u)" != "0" ]; then
     case "${1:-}" in
         "")
@@ -393,6 +393,71 @@ fetch_package() {
     esac
 }
 
+# 写入后台常驻 start.sh（覆盖发布包中的前台脚本，确保关闭终端后服务继续运行）
+write_start_script() {
+    cat >"$INSTALL_PATH/start.sh" <<'STARTEOF'
+#!/usr/bin/env bash
+# 后台常驻启动 LanCast 局域网屏幕共享服务，关闭终端不影响运行
+# 用法: bash start.sh [服务参数] [--fg]
+#   bash start.sh                    # 后台启动（读 lancast.db，默认 0.0.0.0:5678）
+#   bash start.sh --port 5680        # 后台启动并指定端口
+#   bash start.sh --fg               # 前台运行（仅调试用，关闭终端会退出）
+set -e
+cd "$(dirname "$0")"
+
+FG=0
+args=()
+for a in "$@"; do
+  case "$a" in
+    --fg|--foreground) FG=1 ;;
+    *) args+=("$a") ;;
+  esac
+done
+
+# 已由 systemd 托管时避免重复启动占用端口
+if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet lancast 2>/dev/null; then
+  echo "LanCast 已由系统服务运行中，请使用 sudo lancast stop 或 sudo lancast restart 管理"
+  exit 0
+fi
+
+if [ -f lancast.pid ]; then
+  oldpid="$(cat lancast.pid 2>/dev/null || true)"
+  if [ -n "$oldpid" ] && tr '\0' ' ' < "/proc/$oldpid/cmdline" 2>/dev/null | grep -q "lancast-server"; then
+    echo "LanCast 已在运行 (PID $oldpid)，如需重启请先执行: bash stop.sh"
+    exit 0
+  fi
+  rm -f lancast.pid
+fi
+
+if [ ! -x ./lancast-server ]; then
+  echo "未找到可执行文件，先编译…"
+  bash build.sh
+fi
+
+# 首次运行会自动创建 lancast.db（若存在旧 config.json 会自动导入并改名为 .bak）
+if [ "$FG" = "1" ]; then
+  exec ./lancast-server "${args[@]}"
+fi
+
+if command -v setsid >/dev/null 2>&1; then
+  setsid nohup ./lancast-server "${args[@]}" </dev/null >>lancast.log 2>&1 &
+else
+  nohup ./lancast-server "${args[@]}" </dev/null >>lancast.log 2>&1 &
+fi
+pid=$!
+echo "$pid" > lancast.pid
+sleep 1
+if ! kill -0 "$pid" 2>/dev/null; then
+  rm -f lancast.pid
+  echo "LanCast 启动失败，请查看日志：$(pwd)/lancast.log" >&2
+  exit 1
+fi
+echo "LanCast 已后台启动 (PID $pid)，关闭终端不影响运行"
+echo "日志：$(pwd)/lancast.log    停止：bash stop.sh"
+STARTEOF
+    chmod +x "$INSTALL_PATH/start.sh"
+}
+
 # 解压 zip 安装包并把文件放到 INSTALL_PATH（兼容 zip 内再包一层 tar.gz，不删除 lancast.db）
 install_package_files() {
     local archive="$1"
@@ -448,8 +513,8 @@ install_package_files() {
             cp -f "$bindir/$f" "$INSTALL_PATH/$f"
         fi
     done
-    [ -f "$INSTALL_PATH/start.sh" ] && chmod +x "$INSTALL_PATH/start.sh"
     [ -f "$INSTALL_PATH/stop.sh" ] && chmod +x "$INSTALL_PATH/stop.sh"
+    write_start_script
 
     rm -rf "$tmpdir"
     return 0
@@ -494,7 +559,7 @@ WorkingDirectory=${INSTALL_PATH}
 Environment=DISPLAY=${DISPLAY_NUM}
 Environment=XAUTHORITY=${XAUTHORITY_PATH}
 ExecStart=${INSTALL_PATH}/lancast-server --port ${PORT}
-Restart=on-failure
+Restart=always
 RestartSec=3
 KillMode=process
 
@@ -594,10 +659,17 @@ SUCCESS() {
     if systemctl is-active --quiet "$SERVICE_NAME"; then
         echo -e "${GREEN_COLOR}LanCast 服务已启动${RES}"
     else
-        echo -e "${YELLOW_COLOR}服务未能正常启动，请查看日志：journalctl -u ${SERVICE_NAME} -n 30 --no-pager${RES}"
+        echo -e "${YELLOW_COLOR}systemd 服务未能启动，尝试以独立后台进程启动...${RES}"
+        export DISPLAY="$DISPLAY_NUM" XAUTHORITY="$XAUTHORITY_PATH"
+        if bash "$INSTALL_PATH/start.sh"; then
+            echo -e "${YELLOW_COLOR}如需排查 systemd 问题：journalctl -u ${SERVICE_NAME} -n 30 --no-pager${RES}"
+        else
+            echo -e "${RED_COLOR}启动失败，请查看日志：journalctl -u ${SERVICE_NAME} -n 30 --no-pager${RES}"
+        fi
     fi
 
-    echo -e "管理：在任意目录输入 ${GREEN_COLOR}lancast${RES} 打开管理菜单（与 alist 一样出现选项）；写操作请用 ${GREEN_COLOR}sudo lancast${RES}"
+    echo -e "管理：在任意目录输入 ${GREEN_COLOR}lancast${RES} 打开管理菜单；写操作请用 ${GREEN_COLOR}sudo lancast${RES}"
+    echo -e "${GREEN_COLOR}服务已设为开机自启、后台常驻，关闭命令行终端不会中断网站访问。${RES}"
     echo -e "${YELLOW_COLOR}提示：服务以用户 ${SERVICE_USER} 运行（抓屏需要 X11 桌面会话，DISPLAY=${DISPLAY_NUM}）。${RES}"
     echo -e "${YELLOW_COLOR}      若抓屏失败，请确认桌面已以该用户登录 X11 会话，或用 LANCAST_USER=<桌面用户名> 重新安装。${RES}"
     echo -e "${YELLOW_COLOR}      如果端口无法访问，请检查防火墙是否放行 TCP ${PORT}（如 sudo ufw allow ${PORT}/tcp）。${RES}"
