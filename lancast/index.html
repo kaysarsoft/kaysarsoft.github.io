@@ -178,7 +178,7 @@ footer p{margin:6px 0 0}
         <div class="cmd-head"><span>本站</span><button class="copy" type="button" data-copy='curl -fsSL "https://www.kaysar.top/lancast/install.sh" -o install.sh && sudo bash install.sh'>复制</button></div>
         <pre><code>curl -fsSL "https://www.kaysar.top/lancast/install.sh" -o install.sh &amp;&amp; sudo bash install.sh</code></pre>
       </div>
-      <p class="note">脚本自动识别架构、下载 zip 安装包（兼容内含 <code>tar.gz</code> 的发布包）并校验 SHA256，安装到 <code>/opt/lancast</code>，注册开机自启的 systemd 服务与 <code>sudo lancast</code> 管理菜单；后台常驻运行，关闭终端不会中断访问。</p>
+      <p class="note">脚本自动识别架构、下载 zip 安装包（兼容内含 <code>tar.gz</code> 的发布包）并校验 SHA256，安装到 <code>/opt/lancast</code>，注册开机自启、关机自动停止的 systemd 服务与 <code>sudo lancast</code> 管理菜单；后台常驻，关闭终端不中断访问，可用 <code>sudo lancast enable|disable</code> 开关自启。</p>
     </div>
   </section>
 

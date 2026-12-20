@@ -31,11 +31,39 @@ handle_error() {
     exit "${exit_code}"
 }
 
-# 颜色配置
-RED_COLOR='\e[1;31m'
-GREEN_COLOR='\e[1;32m'
-YELLOW_COLOR='\e[1;33m'
-RES='\e[0m'
+# 颜色与输出美化
+RED_COLOR=$'\e[1;31m'
+GREEN_COLOR=$'\e[1;32m'
+YELLOW_COLOR=$'\e[1;33m'
+CYAN_COLOR=$'\e[1;36m'
+RES=$'\e[0m'
+
+# 计算终端显示宽度（中文/全角按 2 列，用于对齐边框）
+display_width() {
+    if command -v od >/dev/null 2>&1 && command -v awk >/dev/null 2>&1; then
+        printf '%s' "$1" | sed $'s/\033\\[[0-9;]*m//g' | LC_ALL=C od -An -v -tu1 | LC_ALL=C awk '
+        { for (i = 1; i <= NF; i++)
+            if ($i >= 194) w += 2
+            else if ($i < 128) w += 1
+        }
+        END { print w + 0 }'
+    else
+        echo "${#1}"
+    fi
+}
+
+# 顶部横幅
+print_banner() {
+    echo -e "${CYAN_COLOR}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RES}"
+    echo -e "  ${GREEN_COLOR}LanCast${RES} 局域网屏幕共享 · 安装与管理脚本"
+    echo -e "  由 ${YELLOW_COLOR}kaysar${RES} 开发 · ${CYAN_COLOR}https://kaysar.top${RES}"
+    echo -e "${CYAN_COLOR}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RES}"
+}
+
+# 步骤提示
+print_step() {
+    echo -e "\n${CYAN_COLOR}▶ $1${RES}"
+}
 
 # 检查基础依赖
 if ! command -v curl >/dev/null 2>&1; then
@@ -176,12 +204,15 @@ build_filename() {
 
 # 打印帮助信息
 print_usage() {
+    print_banner
+    echo
     echo "用法: $0 [命令] [安装路径]"
     echo "  $0                      交互菜单（直接运行 lancast 即可出现选项）"
     echo "  $0 install [安装路径]    安装 LanCast（默认 /opt/lancast）"
     echo "  $0 update               更新 LanCast（保留 lancast.db）"
     echo "  $0 uninstall            卸载 LanCast（会删除 lancast.db）"
     echo "  $0 start|stop|restart   启动 / 停止 / 重启服务"
+    echo "  $0 enable|disable       开启 / 关闭开机自启（关机时自动停止）"
     echo "  $0 status               查看运行状态"
     echo "  $0 reset-password       重置后台密码（删除 lancast.db 后恢复 admin/kaysar123）"
     echo "  $0 logs                 查看最近日志"
@@ -192,10 +223,13 @@ print_usage() {
     echo "  LANCAST_PORT=5678       指定监听端口"
     echo
     echo "说明："
+    echo "  安装后默认开机自启、后台常驻、关机自动停止；如需关闭自启请用 sudo lancast disable。"
     echo "  安装完成后在任意目录运行 lancast 即可打开管理菜单（1 安装 / 2 更新 / 3 卸载 / 4 状态 /"
-    echo "  5 重置后台密码 / 6 启动 / 7 停止 / 8 重启 / 0 退出）。"
+    echo "  5 重置后台密码 / 6 启动 / 7 停止 / 8 重启 / 9 开启开机自启 / 10 关闭开机自启 / 0 退出）。"
     echo "  普通用户可以打开菜单和查看状态；安装、更新、卸载、启停、重置密码等写操作需要 root 权限，"
     echo "  请使用 sudo lancast。"
+    echo
+    echo "由 kaysar 开发 · https://kaysar.top"
 }
 
 # 权限和环境检查
@@ -523,14 +557,14 @@ install_package_files() {
 INSTALL() {
     local archive="/tmp/lancast-install-$$.zip"
 
-    echo -e "\r\n${GREEN_COLOR}正在下载 LanCast 安装包...${RES}"
+    print_step "1/3 下载 LanCast 安装包"
     if ! fetch_package "$archive"; then
         rm -f "$archive"
         echo -e "${RED_COLOR}下载失败！请检查网络，或稍后重试${RES}"
         exit 1
     fi
 
-    echo -e "\r\n${GREEN_COLOR}下载完成，正在解压安装...${RES}"
+    print_step "2/3 解压并安装程序文件"
     if ! install_package_files "$archive"; then
         rm -f "$archive"
         echo -e "${RED_COLOR}安装失败！${RES}"
@@ -538,6 +572,59 @@ INSTALL() {
     fi
     rm -f "$archive"
     echo -e "${GREEN_COLOR}程序文件安装完成${RES}"
+}
+
+# 写入关机/重启清理钩子：结束独立后台进程（systemd 服务由系统自动优雅停止）
+SHUTDOWN_HOOK="/usr/lib/systemd/system-shutdown/lancast-stop"
+write_shutdown_hook() {
+    mkdir -p "$(dirname "$SHUTDOWN_HOOK")" 2>/dev/null || return 0
+    cat >"$SHUTDOWN_HOOK" <<'HOOKEOF'
+#!/bin/sh
+# 关机或重启时清理 LanCast 独立后台进程，避免残留占用端口
+svc="/etc/systemd/system/lancast.service"
+dir="$(sed -n 's/^WorkingDirectory=//p' "$svc" 2>/dev/null | head -n1)"
+[ -n "$dir" ] || dir="/opt/lancast"
+pidfile="$dir/lancast.pid"
+[ -f "$pidfile" ] || exit 0
+pid="$(cat "$pidfile" 2>/dev/null || true)"
+if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+  kill -TERM "$pid" 2>/dev/null || true
+  i=0
+  while [ "$i" -lt 12 ] && kill -0 "$pid" 2>/dev/null; do
+    sleep 0.25
+    i=$((i + 1))
+  done
+  kill -KILL "$pid" 2>/dev/null || true
+fi
+rm -f "$pidfile"
+HOOKEOF
+    chmod +x "$SHUTDOWN_HOOK" 2>/dev/null || true
+}
+
+# 开机自启状态
+autostart_status() {
+    if systemctl is-enabled --quiet "$SERVICE_NAME" 2>/dev/null; then
+        echo "已开启"
+    else
+        echo "已关闭"
+    fi
+}
+
+# 开启 / 关闭开机自启
+SET_AUTOSTART() {
+    local action="$1"
+    require_root || return 1
+    if [ ! -f "$SERVICE_FILE" ]; then
+        echo -e "${RED_COLOR}错误：未找到 systemd 服务文件，请先执行安装${RES}"
+        return 1
+    fi
+    systemctl "$action" "$SERVICE_NAME"
+    if [ "$action" = "enable" ]; then
+        systemctl is-active --quiet "$SERVICE_NAME" || systemctl start "$SERVICE_NAME"
+        echo -e "${GREEN_COLOR}已开启开机自启；关机时系统会自动停止服务${RES}"
+    else
+        echo -e "${GREEN_COLOR}已关闭开机自启；当前运行不受影响，关机后不再自动启动${RES}"
+    fi
 }
 
 INIT() {
@@ -549,8 +636,10 @@ INIT() {
     cat >"$SERVICE_FILE" <<EOF
 [Unit]
 Description=LanCast screen sharing service
-Wants=network.target graphical.target
-After=network.target graphical.target
+Wants=network-online.target graphical.target
+After=network-online.target graphical.target
+Before=shutdown.target
+Conflicts=shutdown.target
 
 [Service]
 Type=simple
@@ -562,14 +651,19 @@ ExecStart=${INSTALL_PATH}/lancast-server --port ${PORT}
 Restart=always
 RestartSec=3
 KillMode=process
+KillSignal=SIGTERM
+TimeoutStopSec=10
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
+    print_step "3/3 配置开机自启与关机自动停止"
     systemctl daemon-reload
     systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
+    write_shutdown_hook
     echo -e "${GREEN_COLOR}systemd 服务已写入：${SERVICE_FILE}${RES}"
+    echo -e "${GREEN_COLOR}开机自启：已开启    关机自动停止：已启用${RES}"
     echo -e "${GREEN_COLOR}运行用户：${SERVICE_USER}，DISPLAY=${DISPLAY_NUM}，XAUTHORITY=${XAUTHORITY_PATH}${RES}"
 }
 
@@ -625,17 +719,21 @@ get_local_ip() {
 
 SUCCESS() {
     clear
+    print_banner
     print_line() {
         local text="$1"
-        local width=51
-        printf "│ %-${width}s │\n" "$text"
+        local width=50 w pad
+        w=$(display_width "$text")
+        pad=$((width - w))
+        [ "$pad" -lt 0 ] && pad=0
+        printf "│ %s%*s │\n" "$text" "$pad" ""
     }
 
     LOCAL_IP=$(get_local_ip)
     VERSION=$("$INSTALL_PATH/lancast-server" --version 2>/dev/null | head -n1)
 
-    echo -e "┌────────────────────────────────────────────────────┐"
-    print_line "LanCast 安装成功！"
+    echo -e "${GREEN_COLOR}┌────────────────────────────────────────────────────┐${RES}"
+    print_line "${GREEN_COLOR}LanCast 安装成功！${RES}"
     print_line ""
     print_line "访问地址（同一局域网内设备）："
     print_line "  观看页：http://${LOCAL_IP}:${PORT}/"
@@ -647,7 +745,7 @@ SUCCESS() {
     print_line "程序目录：$INSTALL_PATH"
     print_line "数据文件：$INSTALL_PATH/lancast.db"
     [ -n "$VERSION" ] && print_line "版本：$VERSION"
-    echo -e "└────────────────────────────────────────────────────┘"
+    echo -e "${GREEN_COLOR}└────────────────────────────────────────────────────┘${RES}"
 
     if ! INSTALL_CLI; then
         echo -e "${YELLOW_COLOR}警告：命令行快捷方式安装失败，不影响 LanCast 的使用${RES}"
@@ -669,10 +767,11 @@ SUCCESS() {
     fi
 
     echo -e "管理：在任意目录输入 ${GREEN_COLOR}lancast${RES} 打开管理菜单；写操作请用 ${GREEN_COLOR}sudo lancast${RES}"
-    echo -e "${GREEN_COLOR}服务已设为开机自启、后台常驻，关闭命令行终端不会中断网站访问。${RES}"
+    echo -e "${GREEN_COLOR}服务已设为开机自启、后台常驻，关闭终端不中断访问；关机时自动优雅停止。${RES}"
     echo -e "${YELLOW_COLOR}提示：服务以用户 ${SERVICE_USER} 运行（抓屏需要 X11 桌面会话，DISPLAY=${DISPLAY_NUM}）。${RES}"
     echo -e "${YELLOW_COLOR}      若抓屏失败，请确认桌面已以该用户登录 X11 会话，或用 LANCAST_USER=<桌面用户名> 重新安装。${RES}"
     echo -e "${YELLOW_COLOR}      如果端口无法访问，请检查防火墙是否放行 TCP ${PORT}（如 sudo ufw allow ${PORT}/tcp）。${RES}"
+    echo -e "${CYAN_COLOR}由 kaysar 开发 · https://kaysar.top${RES}"
     echo
     exit 0
 }
@@ -684,9 +783,10 @@ UPDATE() {
     fi
 
     local archive="/tmp/lancast-update-$$.zip"
-    echo -e "${GREEN_COLOR}正在停止 LanCast 服务...${RES}"
+    print_step "1/3 停止 LanCast 服务"
     systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
 
+    print_step "2/3 下载最新安装包"
     if ! fetch_package "$archive"; then
         rm -f "$archive"
         echo -e "${RED_COLOR}下载失败，正在恢复原服务...${RES}"
@@ -694,6 +794,7 @@ UPDATE() {
         exit 1
     fi
 
+    print_step "3/3 安装更新并重启服务"
     if ! install_package_files "$archive"; then
         rm -f "$archive"
         echo -e "${RED_COLOR}更新失败，正在恢复原服务...${RES}"
@@ -720,6 +821,7 @@ UNINSTALL() {
     echo -e "${YELLOW_COLOR}即将卸载 LanCast：${RES}"
     echo -e "  停止并禁用服务：${SERVICE_NAME}"
     echo -e "  删除服务文件：${SERVICE_FILE}"
+    echo -e "  删除关机清理钩子：${SHUTDOWN_HOOK}"
     echo -e "  删除安装目录：${INSTALL_PATH}（包含 lancast.db，全部配置和日志都会丢失）"
     echo -e "  删除命令：${CLI_PATH}"
     read -r -p "是否确认卸载？[y/N]: " choice || true
@@ -728,7 +830,7 @@ UNINSTALL() {
         y|Y|yes|YES)
             systemctl stop "$SERVICE_NAME" >/dev/null 2>&1
             systemctl disable "$SERVICE_NAME" >/dev/null 2>&1
-            rm -f "$SERVICE_FILE"
+            rm -f "$SERVICE_FILE" "$SHUTDOWN_HOOK"
             systemctl daemon-reload
             rm -rf "$INSTALL_PATH"
             rm -f "$CLI_PATH"
@@ -778,7 +880,8 @@ check_installed() {
 SHOW_MENU() {
     INSTALL_PATH=$(GET_INSTALLED_PATH)
 
-    echo -e "\n欢迎使用 LanCast 管理脚本\n"
+    print_banner
+    echo
     if [ "$(id -u)" != "0" ]; then
         echo -e "${YELLOW_COLOR}提示：当前不是 root 用户，可查看菜单和状态；执行安装/更新/卸载/启停/重置密码请用 ${GREEN_COLOR}sudo lancast${RES}"
         echo
@@ -793,10 +896,14 @@ SHOW_MENU() {
     echo -e "${GREEN_COLOR}6、启动 LanCast${RES}"
     echo -e "${GREEN_COLOR}7、停止 LanCast${RES}"
     echo -e "${GREEN_COLOR}8、重启 LanCast${RES}"
+    echo -e "${GREEN_COLOR}9、开启开机自启${RES}"
+    echo -e "${GREEN_COLOR}10、关闭开机自启${RES}"
     echo -e "${GREEN_COLOR}-------------------${RES}"
     echo -e "${GREEN_COLOR}0、退出脚本${RES}"
     echo
-    read -r -p "请输入选项 [0-8]: " choice || true
+    echo -e "当前开机自启：$(autostart_status)    关机自动停止：已启用"
+    echo
+    read -r -p "请输入选项 [0-10]: " choice || true
 
     case "$choice" in
         1)
@@ -826,6 +933,7 @@ SHOW_MENU() {
                 echo -e "${RED_COLOR}LanCast 当前状态为：停止${RES}"
             fi
             echo -e "版本：$("$INSTALL_PATH/lancast-server" --version 2>/dev/null | head -n1)"
+            echo -e "开机自启：$(autostart_status)    关机自动停止：已启用"
             echo -e "观看页：http://$(get_local_ip):${PORT}/    后台：http://$(get_local_ip):${PORT}/admin"
             return 0
             ;;
@@ -853,6 +961,16 @@ SHOW_MENU() {
             check_installed || return 1
             systemctl restart "$SERVICE_NAME"
             echo -e "${GREEN_COLOR}LanCast 已重启${RES}"
+            return 0
+            ;;
+        9)
+            check_installed || return 1
+            SET_AUTOSTART enable
+            return 0
+            ;;
+        10)
+            check_installed || return 1
+            SET_AUTOSTART disable
             return 0
             ;;
         0)
@@ -921,14 +1039,23 @@ elif [ "$1" = "status" ]; then
         echo -e "${RED_COLOR}LanCast 当前状态为：停止${RES}"
     fi
     echo -e "版本：$("$INSTALL_PATH/lancast-server" --version 2>/dev/null | head -n1)"
+    echo -e "开机自启：$(autostart_status)    关机自动停止：已启用"
     echo -e "扩展状态："
     systemctl status "$SERVICE_NAME" --no-pager -l 2>/dev/null | head -n 12
+elif [ "$1" = "enable" ] || [ "$1" = "disable" ]; then
+    check_installed || exit 1
+    SET_AUTOSTART "$1" || exit 1
 elif [ "$1" = "reset-password" ]; then
     RESET_PASSWORD
 elif [ "$1" = "logs" ]; then
     journalctl -u "$SERVICE_NAME" -n 50 --no-pager
 else
     echo -e "${RED_COLOR}错误的命令：$1${RES}"
-    echo -e "用法: $0 [install [安装路径] | update | uninstall | start | stop | restart | status | reset-password | logs]"
+    echo -e "用法: $0 [install [安装路径] | update | uninstall | start | stop | restart | enable | disable | status | reset-password | logs]"
     exit 1
 fi
+
+# ============================================================
+#  LanCast 局域网屏幕共享 · 安装与管理脚本
+#  由 kaysar 开发 · https://kaysar.top
+# ============================================================
