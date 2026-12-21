@@ -12,7 +12,8 @@
 <meta property="og:title" content="LanCast · 局域网屏幕共享 | 下载与安装">
 <meta property="og:description" content="观看端无需安装软件，浏览器即看；支持 Windows / Linux（银河麒麟）amd64 与 arm64。">
 <meta property="og:url" content="https://kaysarsoft.com/lancast/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d10'/%3E%3Crect x='12' y='15' width='40' height='27' rx='5' fill='none' stroke='%2335d07f' stroke-width='4'/%3E%3Cpath d='M22 52h20' stroke='%2335d07f' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='28.5' r='4' fill='%2335d07f'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://kaysarsoft.com/lancast/logo.svg">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
 <style>
 :root{--bg:#0b0d10;--card:#12171e;--line:rgba(255,255,255,.1);--text:#e8eef5;--muted:#98a5b5;--accent:#35d07f;--blue:#5ab0ff;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
@@ -32,6 +33,7 @@ code{background:rgba(90,176,255,.1);border:1px solid rgba(90,176,255,.16);paddin
 .nav-inner{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{color:var(--text);font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
 .brand:hover{text-decoration:none}
+.brand img{width:30px;height:26px;flex:none}
 .brand b{font-size:11px;font-weight:500;color:var(--muted)}
 .nav-links{display:flex;gap:18px;font-size:14px}
 .nav-links a{color:var(--muted)}
@@ -114,7 +116,7 @@ footer p{margin:6px 0 0}
 <a class="skip" href="#top">跳转到主要内容</a>
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="#top">LanCast <b>v1.0.0</b></a>
+    <a class="brand" href="#top"><img src="./logo.svg" alt="" width="30" height="26">LanCast <b>v1.0.0</b></a>
     <nav class="nav-links" aria-label="页面导航">
       <a href="#download">下载</a><a href="#install">安装</a><a href="#faq">常见问题</a>
     </nav>
